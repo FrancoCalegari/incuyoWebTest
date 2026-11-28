@@ -2,74 +2,14 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- SEO básico -->
-    <meta name="description"
-        content="Instituto de Estudios Superiores Nuevo Cuyo PT-169 - Tecnicatura Superior en Desarrollo de Software. Formación profesional con IA, modalidad bimodal y certificaciones laborales." />
-    <meta name="keywords"
-        content="tecnicatura, desarrollo software, programación, Mendoza, educación superior, IA, inteligencia artificial" />
-    <meta name="author" content="Instituto Nuevo Cuyo" />
-    <title>Instituto Nuevo Cuyo - Tecnicatura en Desarrollo de Software</title>
-
-    <!-- Theme Color (barra de navegador en móvil) -->
-    <meta name="theme-color" content="#10182c" />
-    <meta name="msapplication-navbutton-color" content="#10182c" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="#10182c" />
-
-    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://incuyo.edu.ar/" />
-    <meta property="og:title" content="Instituto Nuevo Cuyo - Tecnicatura en Desarrollo de Software" />
-    <meta property="og:description"
-        content="Formá parte de la Tecnicatura Superior en Desarrollo de Software del Instituto Nuevo Cuyo PT-169. Modalidad bimodal, integración con IA y certificaciones laborales en Mendoza, Argentina." />
-    <meta property="og:image" content="https://incuyo.edu.ar/img/webpreview.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Instituto Nuevo Cuyo - Tecnicatura en Desarrollo de Software" />
-    <meta property="og:site_name" content="Instituto Nuevo Cuyo" />
-    <meta property="og:locale" content="es_AR" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://incuyo.edu.ar/" />
-    <meta name="twitter:title" content="Instituto Nuevo Cuyo - Tecnicatura en Desarrollo de Software" />
-    <meta name="twitter:description"
-        content="Formá parte de la Tecnicatura Superior en Desarrollo de Software del Instituto Nuevo Cuyo PT-169. Modalidad bimodal, integración con IA y certificaciones laborales en Mendoza, Argentina." />
-    <meta name="twitter:image" content="https://incuyo.edu.ar/img/webpreview.png" />
-    <meta name="twitter:image:alt" content="Instituto Nuevo Cuyo - Tecnicatura en Desarrollo de Software" />
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-    <link rel="shortcut icon" type="image/x-icon" href="/img/favicon.ico" />
-
-    <!-- Stylesheet -->
-    <link rel="preload" as="image" href="/012025-poster.webp" fetchpriority="high" type="image/webp" />
-    <link rel="stylesheet" href="/css/style.css" />
-
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <!-- <style>
-        .whatsapp-hidden {
-            opacity: 0 !important;
-            pointer-events: none !important;
-            transform: translateY(20px);
-        }
-        .whatsapp-float {
-            transition: opacity 0.5s ease, transform 0.5s ease, background-color 0.3s;
-        }
-    </style> -->
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-HEMF22GRHJ');
-    </script>
+<%- include('partials/seo-head', {
+    seoTitle: 'Instituto Nuevo Cuyo INCUYO | Tecnicatura en Desarrollo de Software y Talleres en Mendoza',
+    seoDescription: 'Instituto de Estudios Superiores Nuevo Cuyo PT-169 en Mendoza. Tecnicatura Superior en Desarrollo de Software con IA, modalidad bimodal, becas y talleres de robótica y videojuegos.',
+    seoKeywords: 'tecnicatura desarrollo software mendoza, programacion ia, incuyo, talleres robotica mendoza, programacion videojuegos, educacion superior mendoza',
+    seoCanonical: 'https://incuyo.edu.ar/',
+    preloadPoster: '/012025-poster.webp',
+    seoJsonLd
+}) %>
 </head>
 
 <body>
@@ -124,8 +64,8 @@
                         tecnologías de vanguardia e inteligencia artificial
                     </p>
                     <div class="hero-cta-group">
-                        <a href="/masinfo.html" class="btn btn-gold btn-lg hero-cta-btn hero-cta-main">
-                            <i class="fas fa-graduation-cap"></i> Info Carrera Programación + IA
+                        <a href="/sabermas" class="btn btn-gold btn-lg hero-cta-btn hero-cta-main">
+                            <i class="fas fa-graduation-cap" aria-hidden="true"></i> Info Carrera Programación + IA
                         </a>
                         <div class="hero-cta-row">
                             <a href="/diplomaturas" class="btn btn-outline-white btn-lg">
@@ -910,6 +850,7 @@
 -->
                             <div class="map-wrapper reveal">
                                 <iframe
+                                    title="Ubicación Instituto Nuevo Cuyo en Google Maps"
                                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3350.3647285662!2d-68.8467!3d-32.8895!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x967e0912f1e73969%3A0x1234567890abcdef!2sLa%20Rioja%20614%2C%20M5500%20Mendoza!5e0!3m2!1ses!2sar!4v1234567890123!5m2!1ses!2sar"
                                     allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                                 </iframe>

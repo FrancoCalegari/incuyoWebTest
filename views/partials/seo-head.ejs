@@ -1,0 +1,71 @@
+<%
+const _siteUrl = 'https://incuyo.edu.ar';
+const _canonical = typeof seoCanonical !== 'undefined' && seoCanonical ? seoCanonical : _siteUrl + '/';
+const _ogImage = typeof seoImage !== 'undefined' && seoImage ? seoImage : _siteUrl + '/img/webpreview.png';
+const _ogImageAlt = typeof seoImageAlt !== 'undefined' && seoImageAlt ? seoImageAlt : seoTitle;
+const _robots = typeof seoRobots !== 'undefined' && seoRobots ? seoRobots : 'index, follow';
+%>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title><%= seoTitle %></title>
+    <meta name="description" content="<%= seoDescription %>" />
+    <% if (typeof seoKeywords !== 'undefined' && seoKeywords) { %>
+    <meta name="keywords" content="<%= seoKeywords %>" />
+    <% } %>
+    <meta name="author" content="Instituto Nuevo Cuyo" />
+    <meta name="robots" content="<%= _robots %>" />
+    <link rel="canonical" href="<%= _canonical %>" />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#10182c" />
+    <meta name="msapplication-navbutton-color" content="#10182c" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="#10182c" />
+
+    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<%= _canonical %>" />
+    <meta property="og:title" content="<%= seoTitle %>" />
+    <meta property="og:description" content="<%= seoDescription %>" />
+    <meta property="og:image" content="<%= _ogImage %>" />
+    <meta property="og:image:alt" content="<%= _ogImageAlt %>" />
+    <meta property="og:site_name" content="Instituto Nuevo Cuyo" />
+    <meta property="og:locale" content="es_AR" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="<%= _canonical %>" />
+    <meta name="twitter:title" content="<%= seoTitle %>" />
+    <meta name="twitter:description" content="<%= seoDescription %>" />
+    <meta name="twitter:image" content="<%= _ogImage %>" />
+    <meta name="twitter:image:alt" content="<%= _ogImageAlt %>" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+    <link rel="shortcut icon" type="image/x-icon" href="/img/favicon.ico" />
+
+    <!-- Fonts & Stylesheets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" />
+    <% if (typeof preloadPoster !== 'undefined' && preloadPoster) { %>
+    <link rel="preload" as="image" href="<%= preloadPoster %>" fetchpriority="high" type="image/webp" />
+    <% } %>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <% if (typeof extraCss !== 'undefined' && extraCss) { %>
+    <link rel="stylesheet" href="<%= extraCss %>" />
+    <% } %>
+
+    <% if (typeof seoJsonLd !== 'undefined' && seoJsonLd) { %>
+    <script type="application/ld+json"><%- JSON.stringify(seoJsonLd).replace(/</g, '\\u003c') %></script>
+    <% } %>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-HEMF22GRHJ');
+    </script>

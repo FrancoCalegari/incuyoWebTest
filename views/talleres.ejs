@@ -2,24 +2,15 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="Talleres Educativos y de Verano del Instituto INCUYO — Robótica Educativa con Arduino Uno y Kit Robot 4WD para chicos y adolescentes en Mendoza." />
-    <title>Talleres Educativos — Instituto Nuevo Cuyo INCUYO</title>
-    <meta name="theme-color" content="#10182c" />
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-HEMF22GRHJ');
-    </script>
+<%- include('partials/seo-head', {
+    seoTitle: 'Talleres Educativos y de Verano — Robótica y Videojuegos | INCUYO Mendoza',
+    seoDescription: 'Talleres prácticos de Robótica Educativa (Arduino Uno + Kit Robot 4WD incluido) y Programación de Videojuegos para chicos, adolescentes y adultos en Mendoza.',
+    seoKeywords: 'taller robotica educativa mendoza, taller programacion videojuegos, arduino uno, kit robot 4wd, talleres verano incuyo',
+    seoCanonical: 'https://incuyo.edu.ar/talleres',
+    seoImage: 'https://incuyo.edu.ar/assets/img/taller-robotica.webp',
+    seoImageAlt: 'Talleres Educativos de Robótica y Programación de Videojuegos — Instituto INCUYO',
+    seoJsonLd
+}) %>
 </head>
 
 <body class="talleres-page">

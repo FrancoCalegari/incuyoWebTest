@@ -2,24 +2,13 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="Diplomaturas y Cursos del Instituto INCUYO - Formación continua en tecnología, programación e inteligencia artificial en Mendoza, Argentina." />
-    <title>Diplomaturas y Cursos — Instituto Nuevo Cuyo INCUYO</title>
-    <meta name="theme-color" content="#10182c" />
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-HEMF22GRHJ');
-    </script>
+<%- include('partials/seo-head', {
+    seoTitle: 'Diplomaturas y Cursos de Tecnología e IA | Instituto Nuevo Cuyo INCUYO',
+    seoDescription: 'Diplomaturas y Cursos del Instituto INCUYO - Formación continua en tecnología, programación e inteligencia artificial en Mendoza, Argentina.',
+    seoKeywords: 'diplomaturas mendoza, cursos programacion, inteligencia artificial, capacitacion tecnologia, incuyo',
+    seoCanonical: 'https://incuyo.edu.ar/diplomaturas',
+    seoJsonLd
+}) %>
 </head>
 
 <body>

@@ -2,25 +2,14 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="Conocé en detalle la Tecnicatura Superior en Desarrollo de Software del Instituto INCUYO: plan de estudios, materias, títulos, certificaciones laborales, modalidad e ingreso." />
-    <title>Más Info sobre la Carrera · INCUYO</title>
-
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="/css/masinfo.css">
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-HEMF22GRHJ');
-    </script>
+<%- include('partials/seo-head', {
+    seoTitle: 'Tecnicatura Superior en Desarrollo de Software + IA | Instituto INCUYO Mendoza',
+    seoDescription: 'Conocé en detalle la Tecnicatura Superior en Desarrollo de Software del Instituto INCUYO: plan de estudios, materias opcionales en Robótica y Videojuegos, títulos, certificaciones laborales y modalidad bimodal.',
+    seoKeywords: 'tecnicatura desarrollo de software mendoza, carrera programacion ia, plan de estudios incuyo, robotica, programacion videojuegos',
+    seoCanonical: 'https://incuyo.edu.ar/sabermas',
+    extraCss: '/css/masinfo.css',
+    seoJsonLd
+}) %>
 </head>
 
 <body>
@@ -425,8 +414,15 @@
 
     <!-- FOOTER mínimo -->
     <footer
-        style="background: var(--gradient-dark); color: rgba(255,255,255,.6); text-align:center; padding: var(--space-6);">
-        <p style="margin:0; color: rgba(255,255,255,.5); font-size:var(--text-sm);">
+        style="background: var(--gradient-dark); color: rgba(255,255,255,.75); text-align:center; padding: var(--space-8) var(--space-4);">
+        <p style="margin:0 0 var(--space-3); display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-5); font-size:var(--text-sm);">
+            <a href="/" style="color:var(--white);">Inicio</a>
+            <a href="/talleres" style="color:var(--white);">Talleres Educativos</a>
+            <a href="/diplomaturas" style="color:var(--white);">Diplomaturas</a>
+            <a href="/proyectosalumnos" style="color:var(--white);">Proyectos Alumnos</a>
+            <a href="/sobrenosotros" style="color:var(--white);">Nuestra Historia</a>
+        </p>
+        <p style="margin:0; color: rgba(255,255,255,.55); font-size:var(--text-sm);">
             © 2026 Instituto Nuevo Cuyo · La Rioja 614, Mendoza ·
             <a href="tel:+5492616271658" style="color:var(--primary-gold);">+54 9 261 627-1658</a>
         </p>

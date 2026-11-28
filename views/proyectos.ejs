@@ -2,64 +2,13 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- SEO básico -->
-    <meta name="description"
-        content="Proyectos creados por alumnos del Instituto INCUYO - Tecnicatura en Desarrollo de Software. ¡Programando desde el primer año!" />
-    <meta name="keywords"
-        content="proyectos alumnos, desarrollo software, programación, Mendoza, INCUYO, tecnicatura" />
-    <meta name="author" content="Instituto Nuevo Cuyo" />
-    <title>Proyectos de Alumnos - Instituto INCUYO</title>
-
-    <!-- Theme Color (barra de navegador en móvil) -->
-    <meta name="theme-color" content="#10182c" />
-    <meta name="msapplication-navbutton-color" content="#10182c" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="#10182c" />
-
-    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://incuyo.edu.ar/proyectosalumnos" />
-    <meta property="og:title" content="Proyectos de Alumnos - Instituto INCUYO" />
-    <meta property="og:description"
-        content="Conocé los proyectos reales creados por los alumnos del Instituto Nuevo Cuyo. Desde el primer año desarrollan sistemas personalizados con las últimas tecnologías." />
-    <meta property="og:image" content="https://incuyo.edu.ar/img/webpreview.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Proyectos de Alumnos - Instituto Nuevo Cuyo" />
-    <meta property="og:site_name" content="Instituto Nuevo Cuyo" />
-    <meta property="og:locale" content="es_AR" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://incuyo.edu.ar/proyectosalumnos" />
-    <meta name="twitter:title" content="Proyectos de Alumnos - Instituto INCUYO" />
-    <meta name="twitter:description"
-        content="Conocé los proyectos reales creados por los alumnos del Instituto Nuevo Cuyo. Desde el primer año desarrollan sistemas personalizados con las últimas tecnologías." />
-    <meta name="twitter:image" content="https://incuyo.edu.ar/img/webpreview.png" />
-    <meta name="twitter:image:alt" content="Proyectos de Alumnos - Instituto Nuevo Cuyo" />
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-    <link rel="shortcut icon" type="image/x-icon" href="/img/favicon.ico" />
-
-    <!-- Stylesheet -->
-    <link rel="stylesheet" href="/css/style.css" />
-
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="/css/proyectos.css" type="text/css" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-HEMF22GRHJ');
-    </script>
+<%- include('partials/seo-head', {
+    seoTitle: 'Proyectos de Alumnos — Software Real desde 1° Año | Instituto INCUYO',
+    seoDescription: 'Conocé los proyectos reales creados por los alumnos del Instituto Nuevo Cuyo. Desde el primer año desarrollan sistemas personalizados con las últimas tecnologías.',
+    seoKeywords: 'proyectos alumnos, desarrollo software, programación, Mendoza, INCUYO, tecnicatura',
+    seoCanonical: 'https://incuyo.edu.ar/proyectosalumnos',
+    extraCss: '/css/proyectos.css'
+}) %>
 </head>
 
 <body>

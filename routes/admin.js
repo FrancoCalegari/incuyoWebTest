@@ -21,6 +21,12 @@ const upload = multer({
 });
 const fs = require('fs');
 
+// Evitar indexación de rutas de administración
+router.use((req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+});
+
 // ─── AUTH ────────────────────────────────────────────
 router.get('/login', (req, res) => {
     if (req.session?.isAdmin) return res.redirect('/admin');

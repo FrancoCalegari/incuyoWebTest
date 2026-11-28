@@ -198,6 +198,97 @@ function parseTallerRow(t) {
     };
 }
 
+// ─── SEO Helpers (JSON-LD) ──────────────────────────
+const SITE_URL = (process.env.SITE_URL || 'https://incuyo.edu.ar').replace(/\/+$/, '');
+
+function getOrgSchema() {
+    return {
+        '@context': 'https://schema.org',
+        '@type': ['EducationalOrganization', 'LocalBusiness'],
+        name: 'Instituto de Estudios Superiores Nuevo Cuyo (INCUYO) PT-169',
+        alternateName: 'INCUYO',
+        url: SITE_URL,
+        logo: `${SITE_URL}/assets/img/logo.png`,
+        image: `${SITE_URL}/img/webpreview.png`,
+        telephone: '+54-9-261-627-1658',
+        email: 'incuyo@gmail.com',
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: 'La Rioja 614',
+            addressLocality: 'Ciudad de Mendoza',
+            addressRegion: 'Mendoza',
+            postalCode: 'M5500',
+            addressCountry: 'AR',
+        },
+        openingHoursSpecification: [
+            {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                opens: '16:00',
+                closes: '20:00',
+            },
+        ],
+        sameAs: ['https://aula.incuyo.edu.ar/'],
+    };
+}
+
+function buildTalleresJsonLd(talleres) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Talleres Educativos INCUYO',
+        itemListElement: (talleres || []).map((t, i) => {
+            const course = {
+                '@type': 'Course',
+                name: t.titulo,
+                description: t.subtitulo || t.destacado_texto || t.titulo,
+                provider: {
+                    '@type': 'EducationalOrganization',
+                    name: 'Instituto de Estudios Superiores Nuevo Cuyo (INCUYO) PT-169',
+                    sameAs: SITE_URL,
+                },
+                courseMode: 'onsite',
+                location: {
+                    '@type': 'Place',
+                    name: 'Instituto Nuevo Cuyo',
+                    address: t.ubicacion || 'Rioja 612-614, Ciudad de Mendoza, Mendoza, Argentina',
+                },
+            };
+            if (t.aranceles && t.aranceles.cuotas_monto) {
+                course.offers = {
+                    '@type': 'Offer',
+                    priceCurrency: 'ARS',
+                    price: '78000',
+                    description: `${t.aranceles.inscripcion_label || 'Inscripción:'} ${t.aranceles.inscripcion_monto || ''} · ${t.aranceles.cuotas_label || ''} ${t.aranceles.cuotas_monto}`,
+                };
+            }
+            return { '@type': 'ListItem', position: i + 1, item: course };
+        }),
+    };
+}
+
+function buildDiplomaturasJsonLd(diplomaturas) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Diplomaturas y Cursos INCUYO',
+        itemListElement: (diplomaturas || []).map((d, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+                '@type': 'Course',
+                name: d.nombre,
+                description: d.descripcion_breve || d.nombre,
+                provider: {
+                    '@type': 'EducationalOrganization',
+                    name: 'Instituto de Estudios Superiores Nuevo Cuyo (INCUYO) PT-169',
+                    sameAs: SITE_URL,
+                },
+            },
+        })),
+    };
+}
+
 // ─── Helper: visibilidad de becas ───────────────────
 function isBecaVisible(config) {
     // Si el toggle manual está en '0', siempre oculto
@@ -258,7 +349,12 @@ router.get('/', async (req, res) => {
         const rawTalleres = talleresResult?.result || talleresResult?.results || (Array.isArray(talleresResult) ? talleresResult : []);
         const talleres = rawTalleres.map(parseTallerRow);
 
-        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, talleres, becaVisible: isBecaVisible(configMap) });
+        const seoJsonLd = [
+            getOrgSchema(),
+            { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Instituto Nuevo Cuyo INCUYO', url: SITE_URL },
+        ];
+
+        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, talleres, becaVisible: isBecaVisible(configMap), seoJsonLd });
     } catch (err) {
         console.error('Error loading landing page:', err);
         res.render('index', {
@@ -271,7 +367,8 @@ router.get('/', async (req, res) => {
             config: {},
             reviews: [],
             talleres: [],
-            becaVisible: true
+            becaVisible: true,
+            seoJsonLd: getOrgSchema()
         });
     }
 });
@@ -290,14 +387,14 @@ router.get('/talleres', async (req, res) => {
         const configMap = {};
         configRows.forEach(r => { configMap[r.clave] = r.valor; });
 
-        res.render('talleres', { talleres, config: configMap });
+        res.render('talleres', { talleres, config: configMap, seoJsonLd: buildTalleresJsonLd(talleres) });
     } catch (err) {
         console.error('Error loading talleres:', err);
-        res.render('talleres', { talleres: [], config: {} });
+        res.render('talleres', { talleres: [], config: {}, seoJsonLd: null });
     }
 });
 
-router.get('/talleres.html', (req, res) => res.redirect('/talleres'));
+router.get('/talleres.html', (req, res) => res.redirect(301, '/talleres'));
 
 // GET /diplomaturas — Página completa de diplomaturas
 router.get('/diplomaturas', async (req, res) => {
@@ -313,10 +410,10 @@ router.get('/diplomaturas', async (req, res) => {
         const configMap = {};
         configRows.forEach(r => { configMap[r.clave] = r.valor; });
 
-        res.render('diplomaturas', { diplomaturas, config: configMap });
+        res.render('diplomaturas', { diplomaturas, config: configMap, seoJsonLd: buildDiplomaturasJsonLd(diplomaturas) });
     } catch (err) {
         console.error('Error loading diplomaturas:', err);
-        res.render('diplomaturas', { diplomaturas: [], config: {} });
+        res.render('diplomaturas', { diplomaturas: [], config: {}, seoJsonLd: null });
     }
 });
 
@@ -394,15 +491,82 @@ router.get('/sabermas', async (req, res) => {
         const configMap = {};
         configRows.forEach(r => { configMap[r.clave] = r.valor; });
 
-        res.render('masinfo', { curriculum, certificaciones, config: configMap, becaVisible: isBecaVisible(configMap) });
+        const seoJsonLd = {
+            '@context': 'https://schema.org',
+            '@type': 'Course',
+            name: 'Tecnicatura Superior en Desarrollo de Software',
+            description: 'Carrera oficial DGE/RES 6079 de 3 años con modalidad bimodal, Inteligencia Artificial integrada, certificaciones laborales y materias opcionales en Robótica y Programación de Videojuegos.',
+            provider: {
+                '@type': 'EducationalOrganization',
+                name: 'Instituto de Estudios Superiores Nuevo Cuyo (INCUYO) PT-169',
+                sameAs: SITE_URL,
+            },
+            educationalCredentialAwarded: 'Técnico Superior en Desarrollo de Software',
+            timeToComplete: 'P3Y',
+            teaches: ['Desarrollo de Software', 'Inteligencia Artificial', 'Robótica (Materia opcional)', 'Programación de Videojuegos (Materia opcional)'],
+        };
+
+        res.render('masinfo', { curriculum, certificaciones, config: configMap, becaVisible: isBecaVisible(configMap), seoJsonLd });
     } catch (err) {
         console.error('Error loading sabermas:', err);
-        res.render('masinfo', { curriculum: { 1: [], 2: [], 3: [] }, certificaciones: { 1: [], 2: [], 3: [] }, config: {}, becaVisible: true });
+        res.render('masinfo', { curriculum: { 1: [], 2: [], 3: [] }, certificaciones: { 1: [], 2: [], 3: [] }, config: {}, becaVisible: true, seoJsonLd: null });
     }
 });
 
-// Redirigir /masinfo.html a /sabermas por compatibilidad
-router.get('/masinfo.html', (req, res) => res.redirect('/sabermas'));
+// Redirigir /masinfo.html y /talleres.html de forma permanente (301) por SEO
+router.get('/masinfo.html', (req, res) => res.redirect(301, '/sabermas'));
+
+let _sitemapCache = { xml: null, expiresAt: 0 };
+
+function escapeXml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+// GET /sitemap.xml — Sitemap dinámico para buscadores
+router.get('/sitemap.xml', async (req, res) => {
+    try {
+        const now = Date.now();
+        if (_sitemapCache.xml && now < _sitemapCache.expiresAt) {
+            res.type('application/xml').set('Cache-Control', 'public, max-age=900').send(_sitemapCache.xml);
+            return;
+        }
+
+        const baseUrl = (process.env.SITE_URL || 'https://incuyo.edu.ar').replace(/\/+$/, '');
+        const today = new Date().toISOString().split('T')[0];
+
+        const staticUrls = [
+            { loc: '/', changefreq: 'weekly', priority: '1.0' },
+            { loc: '/sabermas', changefreq: 'monthly', priority: '0.9' },
+            { loc: '/talleres', changefreq: 'weekly', priority: '0.9' },
+            { loc: '/diplomaturas', changefreq: 'weekly', priority: '0.8' },
+            { loc: '/servicios', changefreq: 'monthly', priority: '0.8' },
+            { loc: '/proyectosalumnos', changefreq: 'monthly', priority: '0.7' },
+            { loc: '/sobrenosotros', changefreq: 'yearly', priority: '0.6' },
+        ];
+
+        const xmlItems = staticUrls.map(u =>
+            `  <url>\n` +
+            `    <loc>${escapeXml(baseUrl + u.loc)}</loc>\n` +
+            `    <lastmod>${today}</lastmod>\n` +
+            `    <changefreq>${u.changefreq}</changefreq>\n` +
+            `    <priority>${u.priority}</priority>\n` +
+            `  </url>`
+        ).join('\n');
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlItems}\n</urlset>\n`;
+        _sitemapCache = { xml, expiresAt: now + 15 * 60 * 1000 };
+
+        res.type('application/xml').set('Cache-Control', 'public, max-age=900').send(xml);
+    } catch (err) {
+        console.error('Error generating sitemap:', err);
+        res.status(500).send('Error generating sitemap');
+    }
+});
 
 // Proxy for Cloud Storage Images to bypass CORS and hide API KEY
 router.get('/api/storage/files/:id', async (req, res) => {

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Talleres Educativos y de Verano del Instituto INCUYO — Robótica Educativa con Arduino Uno y Kit Robot 4WD para chicos y adolescentes en Mendoza." />
+    <title>Talleres Educativos — Instituto Nuevo Cuyo INCUYO</title>
+    <meta name="theme-color" content="#10182c" />
+    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMF22GRHJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-HEMF22GRHJ');
+    </script>
+</head>
+
+<body class="talleres-page">
+    <!-- NAVIGATION -->
+    <nav class="navbar" id="navbar" aria-label="Principal">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <img src="/assets/img/logo.png" alt="Instituto Nuevo Cuyo" class="navbar-logo" />
+            </a>
+
+            <button class="navbar-toggle" id="navbarToggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="navbar-menu" id="navbarMenu">
+                <li>
+                    <a href="/" class="btn btn-secondary-no-bg" style="padding: 0.5rem 1rem; border-radius: 4px; font-weight: 600;">
+                        <i class="fas fa-arrow-left" aria-hidden="true" style="margin-right: 5px;"></i> Volver al Inicio
+                    </a>
+                </li>
+                <li>
+                    <a href="<%= config.campus_virtual_url || 'https://aula.incuyo.edu.ar/' %>" target="_blank" rel="noopener noreferrer" class="campus-link">Campus Virtual</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <!-- PAGE HERO -->
+        <section class="talleres-hero">
+            <div class="container">
+                <span class="talleres-hero-eyebrow">
+                    <i class="fas fa-microchip" aria-hidden="true"></i> Tecnología y Práctica
+                </span>
+                <h1 class="talleres-hero-title">Talleres Educativos</h1>
+                <p class="talleres-hero-desc">
+                    Propuestas presenciales y prácticas para que chicos y adolescentes aprendan electrónica, programación y robótica creando proyectos reales desde el primer día.
+                </p>
+            </div>
+        </section>
+
+        <!-- TALLERES CATALOG GRID -->
+        <section class="talleres-catalog">
+            <div class="container">
+                <% if (!talleres || talleres.length === 0) { %>
+                    <div class="taller-empty">
+                        <i class="fas fa-robot" aria-hidden="true"></i>
+                        <h2>Próximamente nuevos talleres</h2>
+                        <p>Estamos actualizando nuestra agenda de talleres. Consultanos por WhatsApp para recibir información anticipada.</p>
+                        <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent('¡Hola! Quiero consultar por los Talleres Educativos de INCUYO.') %>"
+                            class="taller-wa-cta" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i> Consultar por WhatsApp
+                        </a>
+                    </div>
+                <% } else { %>
+                    <div class="talleres-grid">
+                        <% talleres.forEach(function(t) { %>
+                            <article class="taller-card-full" id="taller-<%= t.slug || t.id %>">
+                                <div class="taller-card-hero">
+                                    <div class="taller-card-media">
+                                        <% if (t.imagen_url) { %>
+                                            <img src="<%= t.imagen_url %>" alt="<%= t.titulo %>" loading="lazy" width="600" height="375" />
+                                        <% } else { %>
+                                            <div class="taller-card-placeholder" role="img" aria-label="Espacio reservado para imagen del Kit Robot 4WD con Arduino Uno">
+                                                <div class="taller-placeholder-icon">
+                                                    <i class="fas fa-robot" aria-hidden="true"></i>
+                                                </div>
+                                                <span class="taller-placeholder-label">Kit Robot 4WD · Arduino Uno</span>
+                                                <span class="taller-placeholder-sub">Imagen del carrito robot 4WD</span>
+                                            </div>
+                                        <% } %>
+                                    </div>
+
+                                    <header class="taller-card-header">
+                                        <div class="taller-badges">
+                                            <% if (t.badge_edad) { %>
+                                                <span class="taller-badge taller-badge--age">
+                                                    <i class="fas fa-user-graduate" aria-hidden="true"></i> <%= t.badge_edad %>
+                                                </span>
+                                            <% } %>
+                                            <% if (t.badge_temporada) { %>
+                                                <span class="taller-badge taller-badge--season">
+                                                    <i class="fas fa-sun" aria-hidden="true"></i> <%= t.badge_temporada %>
+                                                </span>
+                                            <% } %>
+                                        </div>
+
+                                        <hgroup>
+                                            <h2 class="taller-title"><%= t.titulo %></h2>
+                                            <% if (t.subtitulo) { %>
+                                                <p class="taller-subtitle"><%= t.subtitulo %></p>
+                                            <% } %>
+                                        </hgroup>
+
+                                        <% if (t.destacado_texto) { %>
+                                            <div class="taller-kit-callout">
+                                                <i class="fas fa-award" aria-hidden="true"></i>
+                                                <p><%= t.destacado_texto %></p>
+                                            </div>
+                                        <% } %>
+                                    </header>
+                                </div>
+
+                                <div class="taller-card-body">
+                                    <% if (t.niveles && t.niveles.length > 0) { %>
+                                        <div class="taller-levels" aria-label="Niveles por edad">
+                                            <% t.niveles.forEach(function(niv) { %>
+                                                <div class="taller-level-box">
+                                                    <div class="taller-level-icon">
+                                                        <i class="fas fa-layer-group" aria-hidden="true"></i>
+                                                    </div>
+                                                    <div>
+                                                        <span class="taller-level-title"><%= niv.titulo %></span>
+                                                        <span class="taller-level-range"><%= niv.rango %></span>
+                                                    </div>
+                                                </div>
+                                            <% }); %>
+                                        </div>
+                                    <% } %>
+
+                                    <div class="taller-columns">
+                                        <% if (t.actividades && t.actividades.length > 0) { %>
+                                            <div class="taller-info-panel">
+                                                <h3 class="taller-panel-heading">
+                                                    <i class="fas fa-cogs" aria-hidden="true"></i> ¿Qué vas a hacer?
+                                                </h3>
+                                                <ul class="taller-icon-list" role="list">
+                                                    <% t.actividades.forEach(function(act) { %>
+                                                        <li>
+                                                            <i class="<%= act.icono || 'fas fa-check-circle' %>" aria-hidden="true"></i>
+                                                            <span><%= act.texto %></span>
+                                                        </li>
+                                                    <% }); %>
+                                                </ul>
+                                            </div>
+                                        <% } %>
+
+                                        <div class="taller-info-stack">
+                                            <% if (t.modalidad && t.modalidad.length > 0) { %>
+                                                <div class="taller-info-panel">
+                                                    <h3 class="taller-panel-heading">
+                                                        <i class="fas fa-calendar-alt" aria-hidden="true"></i> Modalidad y Horarios
+                                                    </h3>
+                                                    <ul class="taller-icon-list" role="list">
+                                                        <% t.modalidad.forEach(function(mod) { %>
+                                                            <li>
+                                                                <i class="<%= mod.icono || 'fas fa-check' %>" aria-hidden="true"></i>
+                                                                <span><%= mod.texto %></span>
+                                                            </li>
+                                                        <% }); %>
+                                                    </ul>
+                                                </div>
+                                            <% } %>
+
+                                            <% if (t.ubicacion) { %>
+                                                <div class="taller-location-box">
+                                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                                    <p>
+                                                        <strong>Ubicación</strong>
+                                                        <%= t.ubicacion %>
+                                                    </p>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+
+                                    <% if (t.aranceles && (t.aranceles.inscripcion_monto || t.aranceles.cuotas_monto)) { %>
+                                        <div class="taller-pricing">
+                                            <h3 class="taller-panel-heading">
+                                                <i class="fas fa-tags" aria-hidden="true"></i> Aranceles
+                                            </h3>
+                                            <div class="taller-pricing-grid">
+                                                <% if (t.aranceles.inscripcion_monto) { %>
+                                                    <div class="taller-price-item">
+                                                        <span class="taller-price-label"><%= t.aranceles.inscripcion_label || 'Inscripción:' %></span>
+                                                        <span class="taller-price-amount"><%= t.aranceles.inscripcion_monto %></span>
+                                                        <% if (t.aranceles.inscripcion_detalle) { %>
+                                                            <span class="taller-price-detail"><%= t.aranceles.inscripcion_detalle %></span>
+                                                        <% } %>
+                                                    </div>
+                                                <% } %>
+                                                <% if (t.aranceles.cuotas_monto) { %>
+                                                    <div class="taller-price-item">
+                                                        <span class="taller-price-label"><%= t.aranceles.cuotas_label || '3 cuotas mensuales de' %></span>
+                                                        <span class="taller-price-amount"><%= t.aranceles.cuotas_monto %></span>
+                                                        <% if (t.aranceles.cuotas_detalle) { %>
+                                                            <span class="taller-price-detail"><%= t.aranceles.cuotas_detalle %></span>
+                                                        <% } %>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                            <% if (t.aranceles.descuento) { %>
+                                                <p class="taller-discount-note">
+                                                    <i class="fas fa-users" aria-hidden="true"></i>
+                                                    <span><%= t.aranceles.descuento %></span>
+                                                </p>
+                                            <% } %>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <footer class="taller-card-footer">
+                                    <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent(t.whatsapp_msg || ('¡Hola! Me interesa consultar por el ' + t.titulo)) %>"
+                                        class="taller-wa-cta" target="_blank" rel="noopener noreferrer">
+                                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                        Inscribirme o consultar por WhatsApp
+                                    </a>
+                                </footer>
+                            </article>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contacto">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>INCUYO</h3>
+                    <p>Instituto de Estudios Superiores Nuevo Cuyo PT-169</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Navegación</h3>
+                    <p><a href="/">Inicio</a></p>
+                    <p><a href="/talleres">Talleres Educativos</a></p>
+                    <p><a href="/diplomaturas">Diplomaturas</a></p>
+                    <p><a href="/proyectosalumnos">Proyectos Alumnos</a></p>
+                    <p><a href="<%= config.campus_virtual_url || 'https://aula.incuyo.edu.ar/' %>" target="_blank" rel="noopener noreferrer">Campus Virtual</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contacto</h3>
+                    <div class="contact-item">
+                        <i class="fas fa-phone contact-icon" aria-hidden="true"></i>
+                        <a href="tel:+5492616271658">(+054) 261 6271658</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope contact-icon" aria-hidden="true"></i>
+                        <a href="mailto:incuyo@gmail.com">incuyo@gmail.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt contact-icon" aria-hidden="true"></i>
+                        <span>La Rioja 614, Mendoza, Argentina</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Instituto Nuevo Cuyo - Todos los derechos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WHATSAPP FLOAT -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent('¡Hola! Me interesa recibir información sobre el Taller de Robótica Educativa.') %>"
+            class="whatsapp-btn" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <script>
+        const _navbar = document.getElementById('navbar');
+        const _navMenu = document.getElementById('navbarMenu');
+        const _navToggle = document.getElementById('navbarToggle');
+
+        window.addEventListener('scroll', () => {
+            _navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        function _toggleMenu(state) {
+            const nextState = typeof state === 'boolean' ? state : !_navMenu.classList.contains('active');
+            _navToggle.classList.toggle('active', nextState);
+            _navMenu.classList.toggle('active', nextState);
+            _navToggle.setAttribute('aria-expanded', String(nextState));
+        }
+
+        _navToggle.addEventListener('click', () => _toggleMenu());
+
+        document.addEventListener('click', (e) => {
+            if (!_navbar.contains(e.target) || e.target.closest('a')) _toggleMenu(false);
+        });
+    </script>
+</body>
+
+</html>

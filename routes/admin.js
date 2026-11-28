@@ -231,6 +231,27 @@ router.post('/api/init-tables', requireAdmin, async (req, res) => {
             created_at DATETIME DEFAULT NOW()
         )`).catch(() => {});
 
+        // Crear tabla de talleres educativos
+        await query(`CREATE TABLE IF NOT EXISTS talleres (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(120) UNIQUE NOT NULL,
+            badge_edad VARCHAR(80),
+            badge_temporada VARCHAR(120),
+            titulo VARCHAR(255) NOT NULL,
+            subtitulo VARCHAR(255),
+            destacado_texto TEXT,
+            imagen_url TEXT,
+            niveles_json TEXT,
+            actividades_json TEXT,
+            modalidad_json TEXT,
+            aranceles_json TEXT,
+            ubicacion TEXT,
+            whatsapp_msg TEXT,
+            destacado TINYINT(1) DEFAULT 1,
+            activo TINYINT(1) DEFAULT 1,
+            order_index INT DEFAULT 0
+        )`).catch(() => {});
+
 
         // Insert default horario if not exists
         await query(`INSERT IGNORE INTO configuracion (clave, valor) VALUES ('horario', '${JSON.stringify([

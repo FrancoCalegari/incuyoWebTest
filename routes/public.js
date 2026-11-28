@@ -172,6 +172,25 @@ function normalizeImgUrl(url) {
     return url;
 }
 
+function parseJsonSafe(str, fallback) {
+    try {
+        return str ? JSON.parse(str) : fallback;
+    } catch (e) {
+        return fallback;
+    }
+}
+
+function parseTallerRow(t) {
+    return {
+        ...t,
+        imagen_url: normalizeImgUrl(t.imagen_url),
+        niveles: parseJsonSafe(t.niveles_json, []),
+        actividades: parseJsonSafe(t.actividades_json, []),
+        modalidad: parseJsonSafe(t.modalidad_json, []),
+        aranceles: parseJsonSafe(t.aranceles_json, {}),
+    };
+}
+
 // ─── Helper: visibilidad de becas ───────────────────
 function isBecaVisible(config) {
     // Si el toggle manual está en '0', siempre oculto
@@ -188,7 +207,7 @@ function isBecaVisible(config) {
 // GET / — Landing page
 router.get('/', async (req, res) => {
     try {
-        const [currResult, scResult, diplomResult, pasResult, configResult, certResult, reviewsResult] = await Promise.all([
+        const [currResult, scResult, diplomResult, pasResult, configResult, certResult, reviewsResult, talleresResult] = await Promise.all([
             query('SELECT * FROM curriculum ORDER BY year, order_index'),
             query('SELECT * FROM social_commitment ORDER BY order_index'),
             query('SELECT * FROM diplomaturas WHERE destacado=1 ORDER BY order_index LIMIT 6').catch(() => ({ result: [] })),
@@ -196,6 +215,7 @@ router.get('/', async (req, res) => {
             query("SELECT * FROM configuracion").catch(() => ({ result: [] })),
             query('SELECT * FROM certificaciones_laborales ORDER BY year, order_index').catch(() => ({ result: [] })),
             query("SELECT * FROM student_reviews WHERE status='approved' ORDER BY created_at DESC").catch(() => ({ result: [] })),
+            query('SELECT * FROM talleres WHERE activo=1 AND destacado=1 ORDER BY order_index ASC, id ASC LIMIT 3').catch(() => ({ result: [] })),
         ]);
 
         const currRows = currResult?.result || currResult?.results || (Array.isArray(currResult) ? currResult : []);
@@ -228,7 +248,10 @@ router.get('/', async (req, res) => {
         const approvedReviews = reviewsResult?.result || reviewsResult?.results || (Array.isArray(reviewsResult) ? reviewsResult : []);
         approvedReviews.forEach(r => { r.photo_url = normalizeImgUrl(r.photo_url); });
 
-        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, becaVisible: isBecaVisible(configMap) });
+        const rawTalleres = talleresResult?.result || talleresResult?.results || (Array.isArray(talleresResult) ? talleresResult : []);
+        const talleres = rawTalleres.map(parseTallerRow);
+
+        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, talleres, becaVisible: isBecaVisible(configMap) });
     } catch (err) {
         console.error('Error loading landing page:', err);
         res.render('index', {
@@ -240,10 +263,34 @@ router.get('/', async (req, res) => {
             certificaciones: { 1: [], 2: [], 3: [] },
             config: {},
             reviews: [],
+            talleres: [],
             becaVisible: true
         });
     }
 });
+
+// GET /talleres — Página dedicada de Talleres Educativos
+router.get('/talleres', async (req, res) => {
+    try {
+        const [talleresResult, configResult] = await Promise.all([
+            query('SELECT * FROM talleres WHERE activo=1 ORDER BY order_index ASC, id ASC'),
+            query('SELECT * FROM configuracion').catch(() => ({ result: [] }))
+        ]);
+        const rawTalleres = talleresResult?.result || talleresResult?.results || (Array.isArray(talleresResult) ? talleresResult : []);
+        const talleres = rawTalleres.map(parseTallerRow);
+
+        const configRows = configResult?.result || configResult?.results || (Array.isArray(configResult) ? configResult : []);
+        const configMap = {};
+        configRows.forEach(r => { configMap[r.clave] = r.valor; });
+
+        res.render('talleres', { talleres, config: configMap });
+    } catch (err) {
+        console.error('Error loading talleres:', err);
+        res.render('talleres', { talleres: [], config: {} });
+    }
+});
+
+router.get('/talleres.html', (req, res) => res.redirect('/talleres'));
 
 // GET /diplomaturas — Página completa de diplomaturas
 router.get('/diplomaturas', async (req, res) => {

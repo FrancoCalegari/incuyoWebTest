@@ -34,6 +34,9 @@
 /* ── Diplomaturas ── */
 @import url("modules/diplomaturas.css");
 
+/* ── Talleres Educativos ── */
+@import url("modules/talleres.css");
+
 /* ── Chatbot Widget (AI Asistente, Live Chat, Rich Content) ── */
 @import url("modules/chatbot-widget.css");
 

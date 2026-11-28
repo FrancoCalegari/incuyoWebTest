@@ -90,6 +90,9 @@
                 <li><a href="#inscripciones">Inscripciones</a></li> 
                 <li><a href="./diplomaturas">Diplomaturas</a></li> -->
                 <li>
+                    <a href="/talleres">Talleres</a>
+                </li>
+                <li>
                     <a href="<%= config.campus_virtual_url || 'https://aula.incuyo.edu.ar/' %>" target="_blank" class="campus-link">Campus Virtual</a>
                 </li>
             </ul>
@@ -330,6 +333,102 @@
                     </a>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- TALLERES EDUCATIVOS SECTION (DYNAMIC VIA SPIDERWEB API) -->
+    <section class="section talleres-section" id="talleres">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-subtitle"><%= config.talleres_subtitle || 'Talleres de Verano' %></p>
+                <h2 class="section-title"><%= config.talleres_title || 'Talleres Educativos' %></h2>
+                <p class="section-description">
+                    <%= config.talleres_desc || 'Espacios 100% prácticos de tecnología y programación para que chicos y adolescentes creen proyectos reales desde cero.' %>
+                </p>
+            </div>
+
+            <% if (talleres && talleres.length > 0) { %>
+                <div class="talleres-preview-grid reveal">
+                    <% talleres.forEach(function(t) { %>
+                        <article class="taller-preview-card">
+                            <div class="taller-card-media">
+                                <% if (t.imagen_url) { %>
+                                    <img src="<%= t.imagen_url %>" alt="<%= t.titulo %>" loading="lazy" width="600" height="375" />
+                                <% } else { %>
+                                    <div class="taller-card-placeholder" role="img" aria-label="Espacio preparado para imagen del Kit Robot 4WD con Arduino Uno">
+                                        <div class="taller-placeholder-icon">
+                                            <i class="fas fa-robot" aria-hidden="true"></i>
+                                        </div>
+                                        <span class="taller-placeholder-label">Kit Robot 4WD · Arduino Uno</span>
+                                        <span class="taller-placeholder-sub">Imagen del carrito robot 4WD</span>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <div class="taller-preview-content">
+                                <div class="taller-badges">
+                                    <% if (t.badge_edad) { %>
+                                        <span class="taller-badge taller-badge--age">
+                                            <i class="fas fa-user-graduate" aria-hidden="true"></i> <%= t.badge_edad %>
+                                        </span>
+                                    <% } %>
+                                    <% if (t.badge_temporada) { %>
+                                        <span class="taller-badge taller-badge--season">
+                                            <i class="fas fa-sun" aria-hidden="true"></i> <%= t.badge_temporada %>
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <hgroup>
+                                    <h3 class="taller-title"><%= t.titulo %></h3>
+                                    <% if (t.subtitulo) { %>
+                                        <p class="taller-subtitle"><%= t.subtitulo %></p>
+                                    <% } %>
+                                </hgroup>
+
+                                <% if (t.destacado_texto) { %>
+                                    <div class="taller-kit-callout">
+                                        <i class="fas fa-award" aria-hidden="true"></i>
+                                        <p><%= t.destacado_texto %></p>
+                                    </div>
+                                <% } %>
+
+                                <div class="taller-preview-chips">
+                                    <% if (t.niveles && t.niveles.length > 0) { %>
+                                        <span class="taller-chip">
+                                            <i class="fas fa-layer-group" aria-hidden="true"></i>
+                                            <%= t.niveles.map(function(n) { return n.titulo + ': ' + n.rango; }).join(' · ') %>
+                                        </span>
+                                    <% } %>
+                                    <% if (t.modalidad && t.modalidad[0]) { %>
+                                        <span class="taller-chip">
+                                            <i class="fas fa-clock" aria-hidden="true"></i>
+                                            <%= t.modalidad[0].texto %>
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <footer class="taller-preview-footer">
+                                    <a href="/talleres#taller-<%= t.slug || t.id %>" class="btn-taller-primary">
+                                        Ver más información <span class="visually-hidden">sobre <%= t.titulo %></span>
+                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="/talleres" class="btn-taller-outline">
+                                        Ver todos los talleres
+                                    </a>
+                                </footer>
+                            </div>
+                        </article>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="taller-empty reveal">
+                    <i class="fas fa-robot" aria-hidden="true"></i>
+                    <h3>Próximamente</h3>
+                    <p>Estamos preparando los próximos talleres de tecnología y robótica.</p>
+                    <a href="/talleres" class="btn-taller-primary">Ver todos los talleres</a>
+                </div>
+            <% } %>
         </div>
     </section>
 
@@ -830,6 +929,7 @@
                                     <h3>Enlaces Rápidos</h3>
                                     <p><a href="#inicio">Inicio</a></p>
                                     <p><a href="#inscripciones">Becas</a></p>
+                                    <p><a href="/talleres">Talleres Educativos</a></p>
                                     <p><a href="/diplomaturas">Diplomaturas y Cursos</a></p>
                                     <p>
                                         <a href="https://aula.incuyo.edu.ar/" target="_blank">Campus Virtual</a>

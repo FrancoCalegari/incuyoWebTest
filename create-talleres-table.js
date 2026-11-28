@@ -12,7 +12,7 @@ const TALLER_ROBOTICA = {
     titulo: 'Taller de Robótica Educativa',
     subtitulo: '¡Aprendé a crear y programar tu propio robot desde cero con Arduino Uno!',
     destacado_texto: '¡Incluye certificado oficial y el Kit Robot 4WD en el precio! Te lo llevás a casa funcionando al finalizar el curso.',
-    imagen_url: '',
+    imagen_url: '/assets/img/taller-robotica.webp',
     niveles_json: JSON.stringify([
         { titulo: 'Nivel 1', rango: '10 a 13 años' },
         { titulo: 'Nivel 2', rango: '14 a 17 años' },
@@ -51,7 +51,7 @@ const TALLER_VIDEOJUEGOS = {
     titulo: 'Taller de Programación de Videojuegos',
     subtitulo: '¡Aprendé a diseñar y programar tus propios videojuegos 2D y 3D desde cero con lógica real de desarrollo!',
     destacado_texto: '¡Creá tu propio proyecto jugable desde cero con acompañamiento docente y certificado oficial de INCUYO!',
-    imagen_url: '',
+    imagen_url: '/assets/img/taller-videojuegos.webp',
     niveles_json: JSON.stringify([
         { titulo: 'Nivel Adolescentes', rango: '13 a 17 años' },
         { titulo: 'Nivel Adultos', rango: '+18 años' },
@@ -102,11 +102,16 @@ async function main() {
         console.log('✅ Tabla talleres verificada/creada.');
 
         for (const taller of TALLERES_SEED) {
-            const existing = await query('SELECT id FROM talleres WHERE slug=?', [taller.slug]);
+            const existing = await query('SELECT id, imagen_url FROM talleres WHERE slug=?', [taller.slug]);
             const rows = existing?.result || existing?.results || (Array.isArray(existing) ? existing : []);
 
             if (rows.length > 0) {
-                console.log(`⏩ El taller "${taller.slug}" ya existe en SpiderDB (id=${rows[0].id}).`);
+                if (taller.imagen_url && !rows[0].imagen_url) {
+                    await query('UPDATE talleres SET imagen_url=? WHERE id=?', [taller.imagen_url, rows[0].id]);
+                    console.log(`🖼️ Imagen actualizada para "${taller.slug}" (id=${rows[0].id}).`);
+                } else {
+                    console.log(`⏩ El taller "${taller.slug}" ya existe en SpiderDB (id=${rows[0].id}).`);
+                }
             } else {
                 await query(
                     `INSERT INTO talleres (

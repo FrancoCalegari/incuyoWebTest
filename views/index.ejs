@@ -358,7 +358,7 @@
                         <article class="taller-preview-card">
                             <div class="taller-card-media">
                                 <% if (t.imagen_url) { %>
-                                    <img src="<%= t.imagen_url %>" alt="<%= t.titulo %>" loading="lazy" width="600" height="375" />
+                                    <img src="<%= t.imagen_url %>" alt="<%= t.titulo %>" loading="lazy" decoding="async" width="1024" height="571" />
                                 <% } else { %>
                                     <div class="taller-card-placeholder" role="img" aria-label="Espacio preparado para imagen de <%= t.titulo %>">
                                         <div class="taller-placeholder-icon">

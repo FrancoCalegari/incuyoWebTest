@@ -204,6 +204,48 @@
     line-height: 1.4;
 }
 
+/* ── Optional subjects ── */
+.optional-subjects-block {
+    margin-top: var(--space-10);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--gray-200);
+}
+
+.optional-subjects-header {
+    margin-bottom: var(--space-5);
+}
+
+.optional-subjects-title {
+    font-size: var(--text-xl);
+    color: var(--primary-blue);
+    margin-bottom: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.optional-subjects-title i {
+    color: var(--primary-gold);
+}
+
+.optional-subjects-desc {
+    color: var(--gray-600);
+    font-size: var(--text-sm);
+    margin: 0;
+}
+
+.subject-card--optional {
+    border-color: rgba(195, 146, 21, 0.45);
+    background: linear-gradient(180deg, #ffffff 0%, #fcfaf3 100%);
+}
+
+.optional-subject-tag {
+    font-size: 0.78rem;
+    margin: 0.25rem 0 0;
+    color: var(--accent-gold-dark);
+    font-weight: 600;
+}
+
 /* ── Certs section ── */
 .cert-grid {
     display: grid;

@@ -181,6 +181,12 @@ function parseJsonSafe(str, fallback) {
 }
 
 function parseTallerRow(t) {
+    const placeholder = t.slug === 'programacion-videojuegos'
+        ? { icon: 'fas fa-gamepad', label: 'Videojuegos 2D y 3D · Lógica Real', sub: 'Imagen del taller de videojuegos' }
+        : t.slug === 'robotica-educativa'
+            ? { icon: 'fas fa-robot', label: 'Kit Robot 4WD · Arduino Uno', sub: 'Imagen del carrito robot 4WD' }
+            : { icon: 'fas fa-laptop-code', label: t.titulo || 'Taller Educativo', sub: 'Espacio preparado para imagen' };
+
     return {
         ...t,
         imagen_url: normalizeImgUrl(t.imagen_url),
@@ -188,6 +194,7 @@ function parseTallerRow(t) {
         actividades: parseJsonSafe(t.actividades_json, []),
         modalidad: parseJsonSafe(t.modalidad_json, []),
         aranceles: parseJsonSafe(t.aranceles_json, {}),
+        placeholder,
     };
 }
 

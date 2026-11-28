@@ -44,6 +44,39 @@ const TALLER_ROBOTICA = {
     order_index: 1,
 };
 
+const TALLER_VIDEOJUEGOS = {
+    slug: 'programacion-videojuegos',
+    badge_edad: 'Adolescentes y Adultos',
+    badge_temporada: 'Taller Práctico · 2 Niveles',
+    titulo: 'Taller de Programación de Videojuegos',
+    subtitulo: '¡Aprendé a diseñar y programar tus propios videojuegos 2D y 3D desde cero con lógica real de desarrollo!',
+    destacado_texto: '¡Creá tu propio proyecto jugable desde cero con acompañamiento docente y certificado oficial de INCUYO!',
+    imagen_url: '',
+    niveles_json: JSON.stringify([
+        { titulo: 'Nivel Adolescentes', rango: '13 a 17 años' },
+        { titulo: 'Nivel Adultos', rango: '+18 años' },
+    ]),
+    actividades_json: JSON.stringify([
+        { icono: 'fas fa-gamepad', texto: 'Diseñar mecánicas de juego, personajes, niveles y físicas interactivas.' },
+        { icono: 'fas fa-code', texto: 'Programar lógica, eventos, colisiones y sistemas de puntuación desde cero.' },
+        { icono: 'fas fa-cubes', texto: 'Integrar animaciones, interfaces, audio y efectos visuales en 2D y 3D.' },
+        { icono: 'fas fa-trophy', texto: 'Publicar tu propio prototipo jugable y resolver desafíos creativos.' },
+    ]),
+    modalidad_json: JSON.stringify([
+        { icono: 'fas fa-laptop-code', texto: 'Clases 100% prácticas orientadas a proyectos.' },
+        { icono: 'fas fa-layer-group', texto: '2 niveles diferenciados: Adolescentes y Adultos.' },
+        { icono: 'fas fa-users', texto: 'Cupos reducidos para seguimiento personalizado.' },
+    ]),
+    aranceles_json: JSON.stringify({}),
+    ubicacion: 'Rioja 612-614, Ciudad de Mendoza (Instituto de Estudios Superiores Nuevo Cuyo PT-169).',
+    whatsapp_msg: '¡Hola! Me interesa recibir información sobre el Taller de Programación de Videojuegos (Adolescentes / Adultos).',
+    destacado: 1,
+    activo: 1,
+    order_index: 2,
+};
+
+const TALLERES_SEED = [TALLER_ROBOTICA, TALLER_VIDEOJUEGOS];
+
 async function main() {
     console.log('🔧 Creando tabla talleres en SpiderWeb DB...');
     try {
@@ -68,38 +101,40 @@ async function main() {
         )`);
         console.log('✅ Tabla talleres verificada/creada.');
 
-        const existing = await query('SELECT id FROM talleres WHERE slug=?', [TALLER_ROBOTICA.slug]);
-        const rows = existing?.result || existing?.results || (Array.isArray(existing) ? existing : []);
+        for (const taller of TALLERES_SEED) {
+            const existing = await query('SELECT id FROM talleres WHERE slug=?', [taller.slug]);
+            const rows = existing?.result || existing?.results || (Array.isArray(existing) ? existing : []);
 
-        if (rows.length > 0) {
-            console.log('⏩ El taller "robotica-educativa" ya existe en SpiderDB (id=' + rows[0].id + ').');
-        } else {
-            await query(
-                `INSERT INTO talleres (
-                    slug, badge_edad, badge_temporada, titulo, subtitulo, destacado_texto,
-                    imagen_url, niveles_json, actividades_json, modalidad_json, aranceles_json,
-                    ubicacion, whatsapp_msg, destacado, activo, order_index
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [
-                    TALLER_ROBOTICA.slug,
-                    TALLER_ROBOTICA.badge_edad,
-                    TALLER_ROBOTICA.badge_temporada,
-                    TALLER_ROBOTICA.titulo,
-                    TALLER_ROBOTICA.subtitulo,
-                    TALLER_ROBOTICA.destacado_texto,
-                    TALLER_ROBOTICA.imagen_url,
-                    TALLER_ROBOTICA.niveles_json,
-                    TALLER_ROBOTICA.actividades_json,
-                    TALLER_ROBOTICA.modalidad_json,
-                    TALLER_ROBOTICA.aranceles_json,
-                    TALLER_ROBOTICA.ubicacion,
-                    TALLER_ROBOTICA.whatsapp_msg,
-                    TALLER_ROBOTICA.destacado,
-                    TALLER_ROBOTICA.activo,
-                    TALLER_ROBOTICA.order_index,
-                ]
-            );
-            console.log('✅ Taller de Robótica Educativa insertado correctamente.');
+            if (rows.length > 0) {
+                console.log(`⏩ El taller "${taller.slug}" ya existe en SpiderDB (id=${rows[0].id}).`);
+            } else {
+                await query(
+                    `INSERT INTO talleres (
+                        slug, badge_edad, badge_temporada, titulo, subtitulo, destacado_texto,
+                        imagen_url, niveles_json, actividades_json, modalidad_json, aranceles_json,
+                        ubicacion, whatsapp_msg, destacado, activo, order_index
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [
+                        taller.slug,
+                        taller.badge_edad,
+                        taller.badge_temporada,
+                        taller.titulo,
+                        taller.subtitulo,
+                        taller.destacado_texto,
+                        taller.imagen_url,
+                        taller.niveles_json,
+                        taller.actividades_json,
+                        taller.modalidad_json,
+                        taller.aranceles_json,
+                        taller.ubicacion,
+                        taller.whatsapp_msg,
+                        taller.destacado,
+                        taller.activo,
+                        taller.order_index,
+                    ]
+                );
+                console.log(`✅ Taller "${taller.titulo}" insertado correctamente.`);
+            }
         }
         process.exit(0);
     } catch (err) {

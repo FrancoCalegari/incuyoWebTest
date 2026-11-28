@@ -85,12 +85,12 @@
                                         <% if (t.imagen_url) { %>
                                             <img src="<%= t.imagen_url %>" alt="<%= t.titulo %>" loading="lazy" width="600" height="375" />
                                         <% } else { %>
-                                            <div class="taller-card-placeholder" role="img" aria-label="Espacio reservado para imagen del Kit Robot 4WD con Arduino Uno">
+                                            <div class="taller-card-placeholder" role="img" aria-label="Espacio reservado para imagen de <%= t.titulo %>">
                                                 <div class="taller-placeholder-icon">
-                                                    <i class="fas fa-robot" aria-hidden="true"></i>
+                                                    <i class="<%= t.placeholder.icon %>" aria-hidden="true"></i>
                                                 </div>
-                                                <span class="taller-placeholder-label">Kit Robot 4WD · Arduino Uno</span>
-                                                <span class="taller-placeholder-sub">Imagen del carrito robot 4WD</span>
+                                                <span class="taller-placeholder-label"><%= t.placeholder.label %></span>
+                                                <span class="taller-placeholder-sub"><%= t.placeholder.sub %></span>
                                             </div>
                                         <% } %>
                                     </div>

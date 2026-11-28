@@ -46,6 +46,7 @@
     <link rel="shortcut icon" type="image/x-icon" href="/img/favicon.ico" />
 
     <!-- Stylesheet -->
+    <link rel="preload" as="image" href="/012025-poster.webp" fetchpriority="high" type="image/webp" />
     <link rel="stylesheet" href="/css/style.css" />
 
     <!-- Font Awesome for Icons -->
@@ -102,8 +103,9 @@
     <!-- HERO SECTION -->
     <section class="hero" id="inicio">
         <!-- Background Video -->
-        <video class="hero-bg-video" autoplay muted loop playsinline>
-            <source src="./012025.mp4" type="video/mp4">
+        <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="/012025-poster.webp" aria-hidden="true">
+            <source src="/012025.webm" type="video/webm">
+            <source src="/012025.mp4" type="video/mp4">
             Tu navegador no soporta el elemento de video.
         </video>
 
@@ -139,8 +141,11 @@
                 <!-- Right: video -->
                 <div class="hero-video-col">
                     <div class="video-wrapper">
-                        <video src="./012025.mp4" title="Video Promocional - Tecnicatura en Desarrollo de Software"
+                        <video title="Video Promocional - Tecnicatura en Desarrollo de Software"
+                            width="1280" height="720" poster="/012025-poster.webp" preload="metadata"
                             autoplay muted loop playsinline controls>
+                            <source src="/012025.webm" type="video/webm">
+                            <source src="/012025.mp4" type="video/mp4">
                             Tu navegador no soporta el elemento de video.
                         </video>
                     </div>

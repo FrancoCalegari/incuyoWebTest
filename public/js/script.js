@@ -339,4 +339,16 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 
 	console.log("%cInstituto INCUYO 🚀", "color:#3b82f6; font-size:20px; font-weight:bold;");
+
+	// --- REDUCED MOTION FOR AUTOPLAY VIDEOS ---
+	const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+	function syncReducedMotion(prefersReducedMotion) {
+		if (!prefersReducedMotion) return;
+		document.querySelectorAll("video[autoplay]").forEach(video => {
+			video.removeAttribute("autoplay");
+			video.pause();
+		});
+	}
+	syncReducedMotion(reducedMotionQuery.matches);
+	reducedMotionQuery.addEventListener("change", (event) => syncReducedMotion(event.matches));
 });

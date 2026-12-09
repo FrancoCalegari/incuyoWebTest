@@ -274,16 +274,6 @@
 	position: relative;
 	width: 100%;
 	padding: var(--space-8) 0;
-}
-
-/* Inner wrapper con mask-image fade igual que .tech-carousel */
-.pasantias-carousel-outer .pasantias-carousel-track {
-	display: flex;
-	gap: var(--space-8);
-	width: max-content;
-	padding: 3rem 0; /* Add top and bottom padding to prevent mask-image from clipping scaled children */
-	animation: scroll-pasantias 22s linear infinite;
-	will-change: transform;
 	mask-image: linear-gradient(to right,
 			transparent,
 			black 8%,
@@ -294,6 +284,15 @@
 			black 8%,
 			black 92%,
 			transparent);
+}
+
+/* Inner wrapper sin mask-image para evitar re-rasterización en cada frame */
+.pasantias-carousel-outer .pasantias-carousel-track {
+	display: flex;
+	gap: var(--space-8);
+	width: max-content;
+	padding: 3rem 0; /* Add top and bottom padding to avoid clipping scaled children */
+	animation: scroll-pasantias 22s linear infinite;
 	overflow: visible;
 }
 
@@ -304,19 +303,19 @@
 /* -33.33% porque el track tiene 3x el set original */
 @keyframes scroll-pasantias {
 	0% {
-		transform: translateX(0);
+		transform: translate3d(0, 0, 0);
 	}
 
 	100% {
-		transform: translateX(-33.333%);
+		transform: translate3d(-33.333%, 0, 0);
 	}
 }
 
 
 .pasantia-logo-item {
 	flex-shrink: 0;
-	width: 10vw;
-	height: 10vh;
+	width: clamp(130px, 12vw, 180px);
+	height: 84px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -325,14 +324,7 @@
 	padding: var(--space-4);
 	box-shadow: var(--shadow-sm);
 	border: 1px solid var(--gray-200);
-	transition: all var(--transition-base);
-}
-
-.pasantia-logo-item:hover {
-	box-shadow: var(--shadow-md);
-	transform: scale(1.8);
-	position: relative;
-	z-index: 10;
+	transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .pasantia-logo-item img {
@@ -343,8 +335,17 @@
 	transition: filter var(--transition-base);
 }
 
-.pasantia-logo-item:hover img {
-	filter: grayscale(0%);
+@media (hover: hover) and (pointer: fine) {
+	.pasantia-logo-item:hover {
+		box-shadow: var(--shadow-md);
+		transform: scale(1.8);
+		position: relative;
+		z-index: 10;
+	}
+
+	.pasantia-logo-item:hover img {
+		filter: grayscale(0%);
+	}
 }
 
 .pasantia-logo-text {
@@ -457,3 +458,119 @@
 
 	.pasantia-logo-item {
 		width: 130px;
+		height: 72px;
+	}
+}
+
+/* ============================================
+   PROMO REEL SECTION (Vertical 9:16 Showcase)
+   ============================================ */
+.promo-reel-section {
+	background: var(--gradient-dark);
+	color: var(--white);
+	position: relative;
+}
+
+.promo-reel-grid {
+	display: grid;
+	grid-template-columns: 1.1fr 0.9fr;
+	gap: var(--space-12);
+	align-items: center;
+}
+
+.promo-reel-content .section-subtitle {
+	color: var(--primary-gold);
+	margin-bottom: var(--space-3);
+}
+
+.promo-reel-title {
+	font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem);
+	color: var(--white);
+	margin-bottom: var(--space-4);
+	line-height: 1.2;
+}
+
+.promo-reel-desc {
+	font-size: var(--text-lg);
+	color: var(--gray-300);
+	line-height: 1.7;
+	margin-bottom: var(--space-6);
+}
+
+.promo-reel-highlights {
+	list-style: none;
+	margin: 0 0 var(--space-8);
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.promo-reel-highlights li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	color: var(--gray-200);
+	font-weight: 500;
+}
+
+.promo-reel-highlights i {
+	color: var(--primary-gold);
+	font-size: 1.1rem;
+	flex-shrink: 0;
+}
+
+.promo-reel-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+}
+
+.promo-reel-media {
+	display: flex;
+	justify-content: center;
+}
+
+.promo-reel-frame {
+	width: 100%;
+	max-inline-size: 320px;
+	aspect-ratio: 9 / 16;
+	border-radius: var(--radius-2xl);
+	overflow: hidden;
+	background: #0b1120;
+	border: 2px solid rgba(195, 146, 21, 0.45);
+	box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42), var(--shadow-glow);
+}
+
+.promo-reel-frame video {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+@media (max-width: 860px) {
+	.promo-reel-grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-8);
+	}
+
+	.promo-reel-content {
+		text-align: center;
+	}
+
+	.promo-reel-highlights li {
+		justify-content: center;
+	}
+
+	.promo-reel-actions {
+		justify-content: center;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pasantias-carousel-outer .pasantias-carousel-track,
+	.typewriter-cursor {
+		animation: none;
+	}
+}

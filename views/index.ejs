@@ -58,7 +58,7 @@
                     <p class="hero-subtitle">
                         Instituto de Estudios Superiores Nuevo Cuyo PT-169
                     </p>
-                    <h1 class="hero-title">Imagina tu Futuro<span class="typewriter-cursor">|</span></h1>
+                    <h1 class="hero-title"><span class="hero-title-text">Imagina tu Futuro</span><span class="typewriter-cursor" aria-hidden="true">|</span></h1>
                     <p class="hero-description">
                         Conoce nuevas oportunidades en el desarrollo de software con
                         tecnologías de vanguardia e inteligencia artificial
@@ -94,11 +94,58 @@
         </div>
 
         <!-- Scroll Down Arrow Indicator -->
-        <a href="#inscripciones" class="hero-scroll-btn" id="heroScrollBtn" aria-label="Desplazarse hacia abajo">
+        <a href="#video-promocional" class="hero-scroll-btn" id="heroScrollBtn" aria-label="Desplazarse hacia abajo">
             <div class="hero-scroll-icon">
                 <i class="fas fa-chevron-down"></i>
             </div>
         </a>
+    </section>
+
+    <!-- VIDEO PROMOCIONAL REEL SECTION -->
+    <section class="section section-dark promo-reel-section" id="video-promocional">
+        <div class="container">
+            <div class="promo-reel-grid reveal">
+                <div class="promo-reel-content">
+                    <p class="section-subtitle">Conocé INCUYO por dentro</p>
+                    <h2 class="promo-reel-title">Tu camino en programación empieza acompañado</h2>
+                    <p class="promo-reel-desc">
+                        Aprendé desarrollo de software con Inteligencia Artificial integrada, práctica real desde el primer día y docentes que te guían paso a paso.
+                    </p>
+                    <ul class="promo-reel-highlights" role="list">
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Título oficial con salida laboral y puntaje docente</li>
+                        <li><i class="fas fa-laptop-house" aria-hidden="true"></i> Modalidad bimodal: presencial o por Zoom en vivo</li>
+                        <li><i class="fas fa-robot" aria-hidden="true"></i> Materias opcionales en Robótica y Programación de Videojuegos</li>
+                    </ul>
+                    <div class="promo-reel-actions">
+                        <a href="/sabermas" class="btn btn-gold btn-lg">
+                            <i class="fas fa-graduation-cap" aria-hidden="true"></i> Ver Carrera Completa
+                        </a>
+                        <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent('¡Hola! Vi el video promocional de INCUYO y quiero más información.') %>"
+                            class="btn btn-outline-white btn-lg" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i> Consultar por WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <div class="promo-reel-media">
+                    <div class="promo-reel-frame">
+                        <video
+                            controls
+                            playsinline
+                            preload="metadata"
+                            loading="lazy"
+                            width="480"
+                            height="864"
+                            poster="/promo-incuyo-poster.webp"
+                            title="Video promocional — Estudiá Programación en INCUYO">
+                            <source src="/promo-incuyo.mp4" type="video/mp4" />
+                            <source src="/promo-incuyo.webm" type="video/webm" />
+                            Tu navegador no soporta el elemento de video.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     <% if (becaVisible) { %>
@@ -162,16 +209,9 @@
                                 </div>
 
                                 <div class="text-center" style="margin-top: 2.5rem">
-                                    <button class="btn btn-gold btn-lg" onclick="openBecaModal()" style="font-size: 1.1rem; padding: 1rem 2.5rem; animation: pulse 2s infinite;">
+                                    <button class="btn btn-gold btn-lg" onclick="openBecaModal()" style="font-size: 1.1rem; padding: 1rem 2.5rem;">
                                         <i class="fas fa-envelope-open-text"></i> Solicitar Beca
                                     </button>
-                                    <style>
-                                        @keyframes pulse {
-                                            0% { box-shadow: 0 0 0 0 rgba(195, 146, 21, 0.7); }
-                                            70% { box-shadow: 0 0 0 15px rgba(195, 146, 21, 0); }
-                                            100% { box-shadow: 0 0 0 0 rgba(195, 146, 21, 0); }
-                                        }
-                                    </style>
                                 </div>
                             </div>
                         </div>

@@ -5,7 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	// --- NAVEGACIÓN ---
 	if (navbar) {
-		window.addEventListener("scroll", () => navbar.classList.toggle("scrolled", window.scrollY > 50));
+		let lastScrolled = null;
+		window.addEventListener("scroll", () => {
+			const scrolled = window.scrollY > 50;
+			if (scrolled !== lastScrolled) {
+				lastScrolled = scrolled;
+				navbar.classList.toggle("scrolled", scrolled);
+			}
+		}, { passive: true });
 	}
 
 	if (navToggle && navMenu) {
@@ -60,8 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 
 	const observer = new IntersectionObserver(entries => {
-		entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("active"); });
-	}, { threshold: 0.15 });
+		entries.forEach(en => {
+			if (en.isIntersecting) {
+				en.target.classList.add("active");
+				observer.unobserve(en.target);
+			}
+		});
+	}, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
 	document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
 	// --- LIGHTBOX SIMPLIFICADO ---
@@ -295,7 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	// --- TYPEWRITER EFFECT PARA HERO TITLE ---
 	// Solo se activa si el elemento tiene el cursor typewriter como hijo (opt-in por página)
 	const heroTitle = document.querySelector('.hero-title');
-	if (heroTitle && heroTitle.querySelector('.typewriter-cursor')) {
+	const titleTextEl = heroTitle ? heroTitle.querySelector('.hero-title-text') : null;
+	if (heroTitle && titleTextEl && heroTitle.querySelector('.typewriter-cursor') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		const phrases = ["Imagina tu Futuro", "Escribe tu Futuro", "Mejora tu Futuro", "Crea tu Futuro"];
 		let currentPhraseIndex = 0;
 		let isDeleting = false;
@@ -318,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
 				currentText = fullText.substring(0, currentText.length + 1);
 			}
 
-			heroTitle.innerHTML = currentText + '<span class="typewriter-cursor">|</span>';
+			titleTextEl.textContent = currentText;
 
 			let typeSpeed = isDeleting ? 50 : 100;
 
@@ -334,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			setTimeout(typeWriter, typeSpeed);
 		}
 
-		heroTitle.innerHTML = currentText + '<span class="typewriter-cursor">|</span>';
+		titleTextEl.textContent = currentText;
 		setTimeout(typeWriter, 3000);
 	}
 

@@ -440,6 +440,7 @@
 }
 
 .whatsapp-btn {
+	position: relative;
 	width: 60px;
 	height: 60px;
 	border-radius: var(--radius-full);
@@ -450,8 +451,34 @@
 	justify-content: center;
 	font-size: var(--text-3xl);
 	box-shadow: var(--shadow-xl);
-	transition: all var(--transition-base);
-	animation: pulse 2s infinite;
+	transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.whatsapp-btn::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	border: 2px solid rgba(37, 211, 102, 0.65);
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.whatsapp-btn::after {
+		animation: whatsappRing 2.2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+	}
+}
+
+@keyframes whatsappRing {
+	0% {
+		transform: scale(1);
+		opacity: 0.75;
+	}
+
+	100% {
+		transform: scale(1.35);
+		opacity: 0;
+	}
 }
 
 .whatsapp-btn:hover {
@@ -788,6 +815,14 @@
 
 	.sobre-nosotros__intro {
 		padding: var(--space-5);
+	}
+}
+
+@media (max-width: 768px) {
+	.highlight-box {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		background: rgba(16, 24, 44, 0.72);
 	}
 }
 

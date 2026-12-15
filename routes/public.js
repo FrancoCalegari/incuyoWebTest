@@ -633,6 +633,7 @@ router.get('/api/storage/files/:id', async (req, res) => {
         }
 
         res.status(response.status);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
         for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
             const val = response.headers.get(h);
             if (val) res.setHeader(h, val);

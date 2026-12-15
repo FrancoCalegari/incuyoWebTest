@@ -223,6 +223,9 @@ function initPromoCarousel() {
 
 	function setActiveMarker(idx) {
 		activeIdx = idx;
+		slides.forEach((slide, i) => {
+			slide.classList.toggle('is-active', i === idx);
+		});
 		markerBtns.forEach((btn, i) => {
 			if (i === idx) btn.setAttribute('aria-current', 'true');
 			else btn.removeAttribute('aria-current');
@@ -281,6 +284,11 @@ function initPromoCarousel() {
 	}
 
 	slides.forEach((slide, idx) => {
+		slide.addEventListener('click', () => {
+			if (!slide.classList.contains('is-active')) {
+				goToIndex(idx);
+			}
+		});
 		const vid = slide.querySelector('video');
 		if (vid) {
 			vid.addEventListener('play', () => pauseInactiveVideos(idx));

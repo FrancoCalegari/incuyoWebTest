@@ -118,7 +118,7 @@
 
                 <div class="promo-reel-media">
                     <% const activePromoVideos = (typeof promoVideos !== 'undefined' && promoVideos && promoVideos.length) ? promoVideos : []; %>
-                    <div class="promo-carousel" id="promoCarousel" role="region" aria-roledescription="carousel" aria-label="Serie de videos publicitarios">
+                    <div class="promo-carousel<%= activePromoVideos.length > 1 ? ' promo-carousel--multi' : '' %>" id="promoCarousel" role="region" aria-roledescription="carousel" aria-label="Serie de videos publicitarios">
                         <% if (activePromoVideos.length > 1) { %>
                             <div class="promo-carousel-controls">
                                 <button type="button" class="promo-carousel-btn promo-carousel-btn--prev" data-direction="previous" aria-label="Video anterior">
@@ -132,7 +132,7 @@
 
                         <div class="promo-carousel-track" tabindex="0" role="group" aria-label="Serie de videos publicitarios">
                             <% activePromoVideos.forEach(function(vid, idx) { %>
-                                <div class="promo-carousel-slide"
+                                <div class="promo-carousel-slide<%= idx === 0 ? ' is-active' : '' %>"
                                     role="group"
                                     aria-roledescription="slide"
                                     aria-label="<%= (idx + 1) + ' de ' + activePromoVideos.length %>"

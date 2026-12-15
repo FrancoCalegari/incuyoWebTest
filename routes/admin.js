@@ -152,14 +152,53 @@ router.post('/api/upload-promo-video', requireAdmin, upload.single('file'), asyn
         }
 
         const result = await optimizePromoVideo(req.file.path, uploadsDir);
+        let mp4Url = result.mp4Url;
+        let posterUrl = result.posterUrl;
+        let cloudUploaded = false;
+
+        // Subir video optimizado y poster a SpiderWeb Cloud Storage para que funcionen en producción
+        try {
+            const mp4LocalPath = path.join(uploadsDir, path.basename(result.mp4Url));
+            if (fs.existsSync(mp4LocalPath)) {
+                const uploadedVideo = await uploadFile(
+                    fs.readFileSync(mp4LocalPath),
+                    path.basename(mp4LocalPath),
+                    'video/mp4'
+                );
+                if (uploadedVideo?.id) {
+                    mp4Url = `/api/storage/files/${uploadedVideo.id}`;
+                    cloudUploaded = true;
+                    fs.unlink(mp4LocalPath, () => {});
+                }
+            }
+
+            if (result.posterUrl) {
+                const posterLocalPath = path.join(uploadsDir, path.basename(result.posterUrl));
+                if (fs.existsSync(posterLocalPath)) {
+                    const uploadedPoster = await uploadFile(
+                        fs.readFileSync(posterLocalPath),
+                        path.basename(posterLocalPath),
+                        'image/webp'
+                    );
+                    if (uploadedPoster?.id) {
+                        posterUrl = `/api/storage/files/${uploadedPoster.id}`;
+                        fs.unlink(posterLocalPath, () => {});
+                    }
+                }
+            }
+        } catch (cloudErr) {
+            console.error('⚠️ [PromoUpload] Falló subida a Spider Cloud Storage, usando fallback local:', cloudErr.message);
+        }
+
         return res.json({
             success: true,
             file: {
-                url: result.mp4Url,
-                mp4Url: result.mp4Url,
-                posterUrl: result.posterUrl,
+                url: mp4Url,
+                mp4Url,
+                posterUrl,
                 name: req.file.originalname,
                 optimized: result.optimized,
+                cloudUploaded,
             },
         });
     } catch (err) {

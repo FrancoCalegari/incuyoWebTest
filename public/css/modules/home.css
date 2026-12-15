@@ -534,6 +534,8 @@
 .promo-carousel--multi .promo-carousel-track {
 	gap: var(--space-3);
 	padding-inline: 14%;
+	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+	mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
 
 .promo-carousel-track::-webkit-scrollbar {

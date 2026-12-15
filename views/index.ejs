@@ -109,38 +109,74 @@
                     <p class="promo-reel-desc">
                         Aprendé desarrollo de software con Inteligencia Artificial integrada, práctica real desde el primer día y docentes que te guían paso a paso.
                     </p>
-                    <ul class="promo-reel-highlights" role="list">
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Título oficial con salida laboral y puntaje docente</li>
-                        <li><i class="fas fa-laptop-house" aria-hidden="true"></i> Modalidad bimodal: presencial o por Zoom en vivo</li>
-                        <li><i class="fas fa-robot" aria-hidden="true"></i> Materias opcionales en Robótica y Programación de Videojuegos</li>
-                    </ul>
                     <div class="promo-reel-actions">
                         <a href="/sabermas" class="btn btn-gold btn-lg">
                             <i class="fas fa-graduation-cap" aria-hidden="true"></i> Ver Carrera Completa
-                        </a>
-                        <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent('¡Hola! Vi el video promocional de INCUYO y quiero más información.') %>"
-                            class="btn btn-outline-white btn-lg" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-whatsapp" aria-hidden="true"></i> Consultar por WhatsApp
                         </a>
                     </div>
                 </div>
 
                 <div class="promo-reel-media">
-                    <div class="promo-reel-frame">
-                        <video
-                            controls
-                            muted
-                            playsinline
-                            preload="metadata"
-                            loading="lazy"
-                            width="480"
-                            height="864"
-                            poster="/promo-incuyo-poster.webp"
-                            title="Video promocional — Estudiá Programación en INCUYO">
-                            <source src="/promo-incuyo.mp4" type="video/mp4" />
-                            <source src="/promo-incuyo.webm" type="video/webm" />
-                            Tu navegador no soporta el elemento de video.
-                        </video>
+                    <% const activePromoVideos = (typeof promoVideos !== 'undefined' && promoVideos && promoVideos.length) ? promoVideos : []; %>
+                    <div class="promo-carousel" id="promoCarousel" role="region" aria-roledescription="carousel" aria-label="Serie de videos publicitarios">
+                        <% if (activePromoVideos.length > 1) { %>
+                            <div class="promo-carousel-controls">
+                                <button type="button" class="promo-carousel-btn promo-carousel-btn--prev" data-direction="previous" aria-label="Video anterior">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="promo-carousel-btn promo-carousel-btn--next" data-direction="next" aria-label="Siguiente video">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        <% } %>
+
+                        <div class="promo-carousel-track" tabindex="0" role="group" aria-label="Serie de videos publicitarios">
+                            <% activePromoVideos.forEach(function(vid, idx) { %>
+                                <div class="promo-carousel-slide"
+                                    role="group"
+                                    aria-roledescription="slide"
+                                    aria-label="<%= (idx + 1) + ' de ' + activePromoVideos.length %>"
+                                    data-marker-name="Ir al video <%= idx + 1 %><%= vid.titulo ? ': ' + vid.titulo : '' %>">
+                                    <div class="promo-reel-frame">
+                                        <% if (vid.youtube_embed_url) { %>
+                                            <iframe
+                                                src="<%= vid.youtube_embed_url %>"
+                                                title="<%= vid.titulo || ('Video promocional ' + (idx + 1)) %>"
+                                                loading="lazy"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowfullscreen></iframe>
+                                        <% } else { %>
+                                            <video
+                                                controls
+                                                muted
+                                                playsinline
+                                                preload="metadata"
+                                                width="480"
+                                                height="864"
+                                                <% if (vid.poster_url) { %>poster="<%= vid.poster_url %>"<% } %>
+                                                title="<%= vid.titulo || ('Video promocional ' + (idx + 1)) %>">
+                                                <% if (vid.video_mp4_url) { %>
+                                                    <source src="<%= vid.video_mp4_url %>"<% if (vid.video_mp4_type) { %> type="<%= vid.video_mp4_type %>"<% } %> />
+                                                <% } %>
+                                                <% if (vid.video_webm_url) { %>
+                                                    <source src="<%= vid.video_webm_url %>"<% if (vid.video_webm_type) { %> type="<%= vid.video_webm_type %>"<% } %> />
+                                                <% } %>
+                                                Tu navegador no soporta el elemento de video.
+                                            </video>
+                                        <% } %>
+                                    </div>
+                                    <% if (activePromoVideos.length > 1 && vid.titulo) { %>
+                                        <p class="promo-slide-caption"><%= vid.titulo %></p>
+                                    <% } %>
+                                </div>
+                            <% }); %>
+                        </div>
+
+                        <p class="visually-hidden promo-carousel-status" role="status" aria-live="polite"></p>
+
+                        <% if (activePromoVideos.length > 1) { %>
+                            <nav class="promo-carousel-markers" aria-label="Elegir un video"></nav>
+                        <% } %>
                     </div>
                 </div>
             </div>

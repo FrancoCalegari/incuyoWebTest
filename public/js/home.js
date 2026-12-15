@@ -170,7 +170,144 @@ document.addEventListener('DOMContentLoaded', () => {
 		}, { threshold: 0.1 });
 		autoplayVideos.forEach((video) => videoObserver.observe(video));
 	}
+
+	initPromoCarousel();
 });
+
+// ─── PROMO VIDEO SERIES CAROUSEL (1 item at a time) ───
+function initPromoCarousel() {
+	const root = document.getElementById('promoCarousel');
+	if (!root) return;
+
+	const track = root.querySelector('.promo-carousel-track');
+	const slides = Array.from(root.querySelectorAll('.promo-carousel-slide'));
+	const prevBtn = root.querySelector('[data-direction="previous"]');
+	const nextBtn = root.querySelector('[data-direction="next"]');
+	const markersNav = root.querySelector('.promo-carousel-markers');
+	const statusEl = root.querySelector('.promo-carousel-status');
+	if (!track || slides.length <= 1) return;
+
+	const markerBtns = [];
+	if (markersNav) {
+		markersNav.innerHTML = '';
+		slides.forEach((slide, idx) => {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.setAttribute('aria-label', slide.dataset.markerName || ('Ir al video ' + (idx + 1)));
+			btn.addEventListener('click', () => goToIndex(idx));
+			markersNav.appendChild(btn);
+			markerBtns.push(btn);
+		});
+	}
+
+	let activeIdx = 0;
+	let settledIdx = 0;
+	let pendingTarget = null;
+	let settleTimer = null;
+	let rafId = 0;
+
+	function findNearestIndex() {
+		const center = track.scrollLeft + track.clientWidth / 2;
+		let bestIdx = 0;
+		let minDist = Infinity;
+		slides.forEach((slide, idx) => {
+			const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+			const dist = Math.abs(slideCenter - center);
+			if (dist < minDist) {
+				minDist = dist;
+				bestIdx = idx;
+			}
+		});
+		return bestIdx;
+	}
+
+	function setActiveMarker(idx) {
+		activeIdx = idx;
+		markerBtns.forEach((btn, i) => {
+			if (i === idx) btn.setAttribute('aria-current', 'true');
+			else btn.removeAttribute('aria-current');
+		});
+	}
+
+	function pauseInactiveVideos(currentIdx) {
+		slides.forEach((slide, i) => {
+			if (i === currentIdx) return;
+			const vid = slide.querySelector('video');
+			if (vid && !vid.paused) vid.pause();
+		});
+	}
+
+	function goToIndex(targetIdx) {
+		const count = slides.length;
+		const normalized = ((targetIdx % count) + count) % count;
+		const targetSlide = slides[normalized];
+		if (!targetSlide) return;
+
+		pendingTarget = normalized;
+		setActiveMarker(normalized);
+		pauseInactiveVideos(normalized);
+
+		const targetLeft = targetSlide.offsetLeft - (track.clientWidth - targetSlide.offsetWidth) / 2;
+		track.scrollTo({ left: Math.max(0, targetLeft) });
+
+		clearTimeout(settleTimer);
+		settleTimer = setTimeout(() => handleSettle(true), 450);
+	}
+
+	function handleSettle(announce) {
+		clearTimeout(settleTimer);
+		const idx = pendingTarget !== null ? pendingTarget : findNearestIndex();
+		const changed = idx !== settledIdx;
+		pendingTarget = null;
+		settledIdx = idx;
+		setActiveMarker(idx);
+		pauseInactiveVideos(idx);
+		if (announce && changed && statusEl) {
+			statusEl.textContent = 'Video ' + (idx + 1) + ' de ' + slides.length;
+		}
+	}
+
+	if (prevBtn) {
+		prevBtn.addEventListener('click', () => {
+			const base = pendingTarget !== null ? pendingTarget : findNearestIndex();
+			goToIndex(base - 1);
+		});
+	}
+	if (nextBtn) {
+		nextBtn.addEventListener('click', () => {
+			const base = pendingTarget !== null ? pendingTarget : findNearestIndex();
+			goToIndex(base + 1);
+		});
+	}
+
+	slides.forEach((slide, idx) => {
+		const vid = slide.querySelector('video');
+		if (vid) {
+			vid.addEventListener('play', () => pauseInactiveVideos(idx));
+		}
+	});
+
+	track.addEventListener('scroll', () => {
+		if (pendingTarget === null && !rafId) {
+			rafId = requestAnimationFrame(() => {
+				rafId = 0;
+				if (pendingTarget === null) {
+					setActiveMarker(findNearestIndex());
+				}
+			});
+		}
+		if (!('onscrollend' in window)) {
+			clearTimeout(settleTimer);
+			settleTimer = setTimeout(() => handleSettle(true), 120);
+		}
+	}, { passive: true });
+
+	if ('onscrollend' in window) {
+		track.addEventListener('scrollend', () => handleSettle(true));
+	}
+
+	setActiveMarker(0);
+}
 
 // ─── LIVE CHAT ESCALATION SCRIPT ───
 (function () {

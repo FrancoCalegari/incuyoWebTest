@@ -180,6 +180,47 @@ function parseJsonSafe(str, fallback) {
     }
 }
 
+const DEFAULT_PROMO_VIDEOS = [
+    {
+        id: 1,
+        titulo: 'Video promocional — Estudiá Programación en INCUYO',
+        descripcion: '',
+        video_mp4_url: '/promo-incuyo.mp4',
+        video_webm_url: '/promo-incuyo.webm',
+        poster_url: '/promo-incuyo-poster.webp',
+        activo: 1,
+        order_index: 1,
+    },
+];
+
+function extractYoutubeEmbedUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}?rel=0&playsinline=1` : '';
+}
+
+function getVideoMimeType(url) {
+    if (!url || typeof url !== 'string') return '';
+    if (/\.mp4(\?|$)/i.test(url)) return 'video/mp4';
+    if (/\.webm(\?|$)/i.test(url)) return 'video/webm';
+    if (/\.mov(\?|$)/i.test(url)) return 'video/quicktime';
+    return '';
+}
+
+function parsePromoVideoRow(v) {
+    const mp4 = normalizeImgUrl(v.video_mp4_url || '');
+    const webm = normalizeImgUrl(v.video_webm_url || '');
+    return {
+        ...v,
+        video_mp4_url: mp4,
+        video_mp4_type: getVideoMimeType(mp4),
+        video_webm_url: webm,
+        video_webm_type: getVideoMimeType(webm),
+        poster_url: normalizeImgUrl(v.poster_url || ''),
+        youtube_embed_url: extractYoutubeEmbedUrl(mp4),
+    };
+}
+
 function parseTallerRow(t) {
     const placeholder = t.slug === 'programacion-videojuegos'
         ? { icon: 'fas fa-gamepad', label: 'Videojuegos 2D y 3D · Lógica Real', sub: 'Imagen del taller de videojuegos' }
@@ -305,7 +346,7 @@ function isBecaVisible(config) {
 // GET / — Landing page
 router.get('/', async (req, res) => {
     try {
-        const [currResult, scResult, diplomResult, pasResult, configResult, certResult, reviewsResult, talleresResult] = await Promise.all([
+        const [currResult, scResult, diplomResult, pasResult, configResult, certResult, reviewsResult, talleresResult, promoResult] = await Promise.all([
             query('SELECT * FROM curriculum ORDER BY year, order_index'),
             query('SELECT * FROM social_commitment ORDER BY order_index'),
             query('SELECT * FROM diplomaturas WHERE destacado=1 ORDER BY order_index LIMIT 6').catch(() => ({ result: [] })),
@@ -314,6 +355,7 @@ router.get('/', async (req, res) => {
             query('SELECT * FROM certificaciones_laborales ORDER BY year, order_index').catch(() => ({ result: [] })),
             query("SELECT * FROM student_reviews WHERE status='approved' ORDER BY created_at DESC").catch(() => ({ result: [] })),
             query('SELECT * FROM talleres WHERE activo=1 AND destacado=1 ORDER BY order_index ASC, id ASC LIMIT 3').catch(() => ({ result: [] })),
+            query('SELECT * FROM promo_videos WHERE activo=1 ORDER BY order_index ASC, id ASC').catch(() => ({ result: [] })),
         ]);
 
         const currRows = currResult?.result || currResult?.results || (Array.isArray(currResult) ? currResult : []);
@@ -349,12 +391,15 @@ router.get('/', async (req, res) => {
         const rawTalleres = talleresResult?.result || talleresResult?.results || (Array.isArray(talleresResult) ? talleresResult : []);
         const talleres = rawTalleres.map(parseTallerRow);
 
+        const rawPromo = promoResult?.result || promoResult?.results || (Array.isArray(promoResult) ? promoResult : []);
+        const promoVideos = (rawPromo.length > 0 ? rawPromo : DEFAULT_PROMO_VIDEOS).map(parsePromoVideoRow);
+
         const seoJsonLd = [
             getOrgSchema(),
             { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Instituto Nuevo Cuyo INCUYO', url: SITE_URL },
         ];
 
-        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, talleres, becaVisible: isBecaVisible(configMap), seoJsonLd });
+        res.render('index', { curriculum, commitments, diplomaturas: diplomRows, pasantias: pasRows, horario, certificaciones, config: configMap, reviews: approvedReviews, talleres, promoVideos, becaVisible: isBecaVisible(configMap), seoJsonLd });
     } catch (err) {
         console.error('Error loading landing page:', err);
         res.render('index', {
@@ -367,6 +412,7 @@ router.get('/', async (req, res) => {
             config: {},
             reviews: [],
             talleres: [],
+            promoVideos: DEFAULT_PROMO_VIDEOS.map(parsePromoVideoRow),
             becaVisible: true,
             seoJsonLd: getOrgSchema()
         });
@@ -568,29 +614,35 @@ router.get('/sitemap.xml', async (req, res) => {
     }
 });
 
-// Proxy for Cloud Storage Images to bypass CORS and hide API KEY
+// Proxy for Cloud Storage Images & Videos to bypass CORS, support Range seeking, and hide API KEY
 router.get('/api/storage/files/:id', async (req, res) => {
     try {
         const fileId = req.params.id;
         const baseUrl = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
         const spiderUrl = `${baseUrl}/storage/files/${fileId}`;
+        const upstreamHeaders = { 'X-API-KEY': process.env.SPIDER_API_KEY };
+        if (req.headers.range) upstreamHeaders.Range = req.headers.range;
+
         const response = await fetch(spiderUrl, {
             method: 'GET',
-            headers: { 'X-API-KEY': process.env.SPIDER_API_KEY }
+            headers: upstreamHeaders
         });
 
-        if (!response.ok) {
-            return res.status(response.status).send('Error fetching image');
+        if (!response.ok && response.status !== 206) {
+            return res.status(response.status).send('Error fetching file');
         }
 
-        const contentType = response.headers.get('content-type');
-        if (contentType) res.setHeader('Content-Type', contentType);
+        res.status(response.status);
+        for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
+            const val = response.headers.get(h);
+            if (val) res.setHeader(h, val);
+        }
 
         const { Readable } = require('stream');
         Readable.fromWeb(response.body).pipe(res);
     } catch (err) {
-        console.error('Error proxying image:', err);
-        res.status(500).send('Internal Server Error proxying image');
+        console.error('Error proxying file:', err);
+        res.status(500).send('Internal Server Error proxying file');
     }
 });
 

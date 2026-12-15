@@ -44,6 +44,7 @@
                 <li><a href="#" data-panel="commitment"><i class="fas fa-heart"></i> Compromiso Social</a></li>
                 <li><a href="#" data-panel="projects"><i class="fas fa-code"></i> Proyectos Alumnos</a></li>
                 <li><a href="#" data-panel="testimonios"><i class="fas fa-video"></i> Testimonios</a></li>
+                <li><a href="#" data-panel="promo-videos"><i class="fas fa-film"></i> Videos Publicitarios</a></li>
 
                 <!-- ── Formación ── -->
                 <li class="nav-category" data-group="formacion">
@@ -434,6 +435,70 @@
                                                 <i class="fas fa-edit"></i> Editar
                                             </button>
                                             <button class="btn btn-danger btn-sm" onclick="deletePasantia(<%= e.id %>)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- ═══ VIDEOS PUBLICITARIOS PANEL ═══ -->
+            <div class="panel" id="panel-promo-videos">
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <h3><i class="fas fa-film"></i> Serie de Videos Publicitarios</h3>
+                        <button class="btn btn-gold" onclick="openPromoVideoModal()">
+                            <i class="fas fa-plus"></i> Agregar Video
+                        </button>
+                    </div>
+                    <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">
+                        Estos videos se muestran de uno por vez en el carrusel de la sección publicitaria de la página principal.
+                    </p>
+                    <% const promoList = (typeof promoVideos !== 'undefined' && Array.isArray(promoVideos)) ? promoVideos : []; %>
+                    <% if (promoList.length === 0) { %>
+                        <div class="empty-state">
+                            <i class="fas fa-film"></i>
+                            <p>No hay videos publicitarios cargados en la base de datos (se muestra el video por defecto).</p>
+                        </div>
+                    <% } else { %>
+                        <div class="commitment-grid" id="promoVideosGrid">
+                            <% promoList.forEach(function(pv) {
+                                let previewSrc = pv.video_mp4_url || '';
+                                if (previewSrc.includes('/api/v1/storage/files/')) {
+                                    const fileId = previewSrc.split('/api/v1/storage/files/')[1].split('?')[0];
+                                    previewSrc = `/api/storage/files/${fileId}`;
+                                }
+                            %>
+                                <div class="commitment-card"
+                                    data-promo="<%- encodeURIComponent(JSON.stringify(pv)) %>"
+                                    style="padding:1rem;">
+                                    <div class="card-body" style="padding:0;">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+                                            <span style="font-size:0.75rem; font-weight:700; color:<%= pv.activo ? '#16a34a' : '#94a3b8' %>;">
+                                                <%= pv.activo ? '● Activo' : '○ Inactivo' %> · Orden <%= pv.order_index || 0 %>
+                                            </span>
+                                        </div>
+                                        <% if (previewSrc && !previewSrc.includes('youtu')) { %>
+                                            <video src="<%= previewSrc %>" controls muted playsinline preload="metadata"
+                                                <% if (pv.poster_url) { %>poster="<%= pv.poster_url %>"<% } %>
+                                                style="width:100%; height:190px; object-fit:contain; background:#0b1120; border-radius:8px; margin-bottom:0.65rem;">
+                                            </video>
+                                        <% } %>
+                                        <h4 style="margin-bottom:0.35rem;"><%= pv.titulo %></h4>
+                                        <% if (pv.video_mp4_url) { %>
+                                            <p style="font-size:0.78rem; color:#64748b; word-break:break-all; margin-bottom:0.65rem;">
+                                                <i class="fas fa-play-circle"></i> <%= pv.video_mp4_url %>
+                                            </p>
+                                        <% } %>
+                                        <div class="card-actions">
+                                            <button class="btn btn-secondary btn-sm" onclick="editPromoVideoFromCard(this)">
+                                                <i class="fas fa-edit"></i> Editar
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="deletePromoVideo(<%= pv.id %>)">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </div>
@@ -1474,6 +1539,68 @@
         </div>
     </div>
 
+    <!-- Promo Video Modal -->
+    <div class="modal-overlay" id="promoVideoModal">
+        <div class="modal">
+            <h3><i class="fas fa-film"></i> <span id="promoVideoModalTitle">Agregar Video Publicitario</span></h3>
+            <form id="promoVideoForm" onsubmit="savePromoVideo(event)">
+                <input type="hidden" id="promoVideoId" value="">
+                <div class="form-group">
+                    <label>Subir Video *</label>
+                    <div class="file-upload-area" onclick="document.getElementById('promoVideoUpload').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Elegí o arrastrá tu video (MP4, MOV, WebM)</p>
+                        <small style="color:#888;">Se comprime automáticamente para web y se genera su imagen poster.</small>
+                        <input type="file" id="promoVideoUpload" accept="video/*" onchange="uploadPromoVideoFile(event)">
+                    </div>
+                    <small id="promoVideoUploadStatus" style="display:none; color:var(--primary-gold); margin-top:6px;"></small>
+                    <div id="promoVideoLivePreview" style="display:none; margin-top:0.75rem;">
+                        <video id="promoVideoPreviewEl" controls muted playsinline preload="metadata"
+                            style="width:100%; max-height:220px; object-fit:contain; background:#050814; border-radius:8px;">
+                        </video>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Título del Video *</label>
+                    <input type="text" id="promoVideoTitulo" placeholder="Ej: Conocé el Campus INCUYO" required>
+                </div>
+                <details style="margin-bottom:1rem; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:0.75rem;">
+                    <summary style="cursor:pointer; font-size:0.85rem; font-weight:600; color:var(--text-muted);">Opciones avanzadas (URL externa / YouTube / Poster manual)</summary>
+                    <div style="margin-top:0.75rem;">
+                        <div class="form-group">
+                            <label>URL de Video MP4 o YouTube</label>
+                            <input type="text" id="promoVideoMp4Url" placeholder="/uploads/... o https://youtu.be/..." required
+                                oninput="updatePromoPreview(this.value, document.getElementById('promoVideoPosterUrl').value)">
+                        </div>
+                        <div class="form-group">
+                            <label>URL de Video WebM (opcional)</label>
+                            <input type="text" id="promoVideoWebmUrl" placeholder="/promo-incuyo.webm">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Imagen Poster (generada automáticamente)</label>
+                            <input type="text" id="promoVideoPosterUrl" placeholder="/uploads/...-poster.webp"
+                                oninput="updatePromoPreview(document.getElementById('promoVideoMp4Url').value, this.value)">
+                        </div>
+                    </div>
+                </details>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label>Orden</label>
+                        <input type="number" id="promoVideoOrder" value="0" min="0">
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
+                        <input type="checkbox" id="promoVideoActivo" checked style="width:auto;">
+                        <label for="promoVideoActivo" style="margin:0;">Activo</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('promoVideoModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-gold">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast"></div>
 
@@ -1538,8 +1665,8 @@
         (function restoreActivePanel() {
             const hash = window.location.hash.replace('#', '').trim();
             const validPanels = ['curriculum','commitment','projects','testimonios',
-                                 'diplomaturas','pasantias','configuracion','textos',
-                                 'ia','becas','reviews','livechat'];
+                                 'promo-videos','diplomaturas','pasantias','configuracion',
+                                 'textos','ia','becas','reviews','company-contacts','livechat'];
             if (hash && validPanels.includes(hash)) {
                 activatePanel(hash, false);
             }
@@ -2034,6 +2161,121 @@
             if (!confirm('¿Eliminar esta empresa?')) return;
             try { await apiCall('/admin/api/pasantias/' + id, 'DELETE'); showToast('Eliminada'); location.reload(); }
             catch (err) { showToast('Error al eliminar', 'error'); }
+        }
+
+        // ─── VIDEOS PUBLICITARIOS ────────────────────
+        function updatePromoPreview(videoUrl, posterUrl) {
+            const box = document.getElementById('promoVideoLivePreview');
+            const vid = document.getElementById('promoVideoPreviewEl');
+            if (!box || !vid) return;
+            if (videoUrl && !videoUrl.includes('youtu')) {
+                vid.src = videoUrl;
+                if (posterUrl) vid.poster = posterUrl;
+                else vid.removeAttribute('poster');
+                box.style.display = 'block';
+            } else {
+                vid.removeAttribute('src');
+                box.style.display = 'none';
+            }
+        }
+        function openPromoVideoModal(data) {
+            const d = data || {};
+            document.getElementById('promoVideoId').value = d.id || '';
+            document.getElementById('promoVideoTitulo').value = d.titulo || '';
+            document.getElementById('promoVideoMp4Url').value = d.video_mp4_url || '';
+            document.getElementById('promoVideoWebmUrl').value = d.video_webm_url || '';
+            document.getElementById('promoVideoPosterUrl').value = d.poster_url || '';
+            document.getElementById('promoVideoOrder').value = d.order_index || 0;
+            document.getElementById('promoVideoActivo').checked = d.activo === undefined ? true : Boolean(Number(d.activo));
+            document.getElementById('promoVideoUploadStatus').style.display = 'none';
+            document.getElementById('promoVideoUpload').value = '';
+            updatePromoPreview(d.video_mp4_url || '', d.poster_url || '');
+            document.getElementById('promoVideoModalTitle').textContent = d.id ? 'Editar Video Publicitario' : 'Agregar Video Publicitario';
+            document.getElementById('promoVideoModal').classList.add('active');
+        }
+        function editPromoVideoFromCard(btn) {
+            const card = btn.closest('.commitment-card');
+            const data = JSON.parse(decodeURIComponent(card.dataset.promo));
+            openPromoVideoModal(data);
+        }
+        async function uploadPromoVideoFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const status = document.getElementById('promoVideoUploadStatus');
+            status.textContent = '⏳ Subiendo y optimizando video + generando poster...';
+            status.style.display = 'block';
+            const fd = new FormData();
+            fd.append('file', file);
+            pendingUploads++;
+            const submitBtn = document.querySelector('#promoVideoModal .btn-gold[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.dataset.origText = submitBtn.textContent;
+                submitBtn.textContent = '⏳ Optimizando...';
+            }
+            try {
+                const res = await fetch('/admin/api/upload-promo-video', { method: 'POST', body: fd });
+                const result = await res.json();
+                if (result.success && result.file) {
+                    document.getElementById('promoVideoMp4Url').value = result.file.mp4Url || result.file.url || '';
+                    document.getElementById('promoVideoWebmUrl').value = '';
+                    document.getElementById('promoVideoPosterUrl').value = result.file.posterUrl || '';
+                    const titleInput = document.getElementById('promoVideoTitulo');
+                    if (titleInput && !titleInput.value.trim()) {
+                        titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+                    }
+                    updatePromoPreview(result.file.mp4Url || result.file.url, result.file.posterUrl || '');
+                    status.textContent = result.file.optimized
+                        ? '✓ Video optimizado y poster generado automáticamente'
+                        : '✓ Video subido (sin compresión adicional)';
+                    showToast('✓ Video optimizado y poster listo');
+                } else {
+                    status.textContent = 'Error: ' + (result.error || 'No se pudo subir');
+                    showToast('Error al subir video', 'error');
+                }
+            } catch (err) {
+                status.textContent = 'Error de conexión al subir video';
+                showToast('Error al subir video', 'error');
+            } finally {
+                pendingUploads--;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = submitBtn.dataset.origText || 'Guardar';
+                }
+            }
+        }
+        async function savePromoVideo(e) {
+            e.preventDefault();
+            if (pendingUploads > 0) { showToast('⏳ Esperá a que termine la optimización...', 'error'); return; }
+            const mp4Url = document.getElementById('promoVideoMp4Url').value.trim();
+            if (!mp4Url) { showToast('Subí un video o ingresá una URL en Opciones avanzadas.', 'error'); return; }
+            const id = document.getElementById('promoVideoId').value;
+            const data = {
+                titulo: document.getElementById('promoVideoTitulo').value.trim(),
+                video_mp4_url: mp4Url,
+                video_webm_url: document.getElementById('promoVideoWebmUrl').value.trim(),
+                poster_url: document.getElementById('promoVideoPosterUrl').value.trim(),
+                order_index: parseInt(document.getElementById('promoVideoOrder').value, 10) || 0,
+                activo: document.getElementById('promoVideoActivo').checked ? 1 : 0,
+            };
+            try {
+                const res = id
+                    ? await apiCall('/admin/api/promo-videos/' + id, 'PUT', data)
+                    : await apiCall('/admin/api/promo-videos', 'POST', data);
+                if (!res || res.error) throw new Error(res?.error || 'Error');
+                showToast(id ? 'Video actualizado' : 'Video agregado');
+                closeModal('promoVideoModal');
+                location.reload();
+            } catch (err) { showToast('Error al guardar: ' + err.message, 'error'); }
+        }
+        async function deletePromoVideo(id) {
+            if (!confirm('¿Eliminar este video publicitario?')) return;
+            try {
+                const res = await apiCall('/admin/api/promo-videos/' + id, 'DELETE');
+                if (!res || res.error) throw new Error(res?.error || 'Error');
+                showToast('Eliminado');
+                location.reload();
+            } catch (err) { showToast('Error al eliminar', 'error'); }
         }
 
         // ─── HORARIO ─────────────────────────────────

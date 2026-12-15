@@ -7,11 +7,16 @@ const multer = require('multer');
 const { query, uploadFile, deleteFile } = require('../lib/spider');
 const { requireAdmin } = require('../middleware/auth');
 const { invalidateDbContextCache, setPreferredModel, getPreferredModel } = require('../lib/chatbot');
+const { optimizePromoVideo } = require('../lib/video-optimizer');
 
+const fs = require('fs');
 const path = require('path');
+const uploadsDir = path.join(__dirname, '../public/uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+
 const upload = multer({
     storage: multer.diskStorage({
-        destination: path.join(__dirname, '../public/uploads'),
+        destination: uploadsDir,
         filename: (req, file, cb) => {
             const ext = path.extname(file.originalname);
             cb(null, Date.now() + '-' + Math.round(Math.random() * 1E9) + ext);
@@ -19,7 +24,6 @@ const upload = multer({
     }),
     limits: { fileSize: 500 * 1024 * 1024 } // 500MB
 });
-const fs = require('fs');
 
 // Evitar indexación de rutas de administración
 router.use((req, res, next) => {
@@ -50,7 +54,7 @@ router.get('/logout', (req, res) => {
 // ─── DASHBOARD ───────────────────────────────────────
 router.get('/', requireAdmin, async (req, res) => {
     try {
-        const [currResult, scResult, projResult, diplomResult, pasResult, configResult, certResult, testResult, scholarshipsResult, reviewsResult, companyContactsResult] = await Promise.all([
+        const [currResult, scResult, projResult, diplomResult, pasResult, configResult, certResult, testResult, scholarshipsResult, reviewsResult, companyContactsResult, promoVideosResult] = await Promise.all([
             query('SELECT * FROM curriculum ORDER BY year, order_index'),
             query('SELECT * FROM social_commitment ORDER BY order_index'),
             query('SELECT * FROM student_projects ORDER BY year, order_index'),
@@ -62,6 +66,7 @@ router.get('/', requireAdmin, async (req, res) => {
             query('SELECT * FROM scholarship_applications ORDER BY created_at DESC').catch(() => ({ result: [] })),
             query('SELECT * FROM student_reviews ORDER BY created_at DESC').catch(() => ({ result: [] })),
             query('SELECT * FROM company_contacts ORDER BY created_at DESC').catch(() => ({ result: [] })),
+            query('SELECT * FROM promo_videos ORDER BY order_index ASC, id ASC').catch(() => ({ result: [] })),
         ]);
 
         const curriculum = currResult?.result || currResult?.results || (Array.isArray(currResult) ? currResult : []);
@@ -75,6 +80,7 @@ router.get('/', requireAdmin, async (req, res) => {
         const scholarships = scholarshipsResult?.result || scholarshipsResult?.results || (Array.isArray(scholarshipsResult) ? scholarshipsResult : []);
         const studentReviews = reviewsResult?.result || reviewsResult?.results || (Array.isArray(reviewsResult) ? reviewsResult : []);
         const companyContacts = companyContactsResult?.result || companyContactsResult?.results || (Array.isArray(companyContactsResult) ? companyContactsResult : []);
+        const promoVideos = promoVideosResult?.result || promoVideosResult?.results || (Array.isArray(promoVideosResult) ? promoVideosResult : []);
 
         // Parse tech_tags
         projects.forEach((p) => {
@@ -89,10 +95,10 @@ router.get('/', requireAdmin, async (req, res) => {
         let horario = null;
         try { horario = JSON.parse(config.horario || 'null'); } catch (e) { horario = null; }
 
-        res.render('admin/dashboard', { curriculum, commitments, projects, diplomaturas, pasantias, horario, certificaciones, testimonios, scholarships, studentReviews, companyContacts, config });
+        res.render('admin/dashboard', { curriculum, commitments, projects, diplomaturas, pasantias, horario, certificaciones, testimonios, scholarships, studentReviews, companyContacts, promoVideos, config });
     } catch (err) {
         console.error('Error load dashboard:', err);
-        res.render('admin/dashboard', { curriculum: [], commitments: [], projects: [], diplomaturas: [], pasantias: [], horario: null, certificaciones: [], testimonios: [], scholarships: [], studentReviews: [], companyContacts: [], config: {} });
+        res.render('admin/dashboard', { curriculum: [], commitments: [], projects: [], diplomaturas: [], pasantias: [], horario: null, certificaciones: [], testimonios: [], scholarships: [], studentReviews: [], companyContacts: [], promoVideos: [], config: {} });
     }
 });
 
@@ -134,26 +140,62 @@ router.post('/api/upload', requireAdmin, upload.single('file'), async (req, res)
     }
 });
 
-// ─── IMAGE PROXY ──────────────────────────────────────
+// ─── PROMO VIDEO UPLOAD + AUTO-OPTIMIZE ──────────────
+router.post('/api/upload-promo-video', requireAdmin, upload.single('file'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ error: 'No se envió archivo de video' });
+
+        const isVideo = req.file.mimetype.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(req.file.originalname);
+        if (!isVideo) {
+            fs.unlink(req.file.path, () => {});
+            return res.status(400).json({ error: 'El archivo debe ser un video válido (MP4, WebM o MOV)' });
+        }
+
+        const result = await optimizePromoVideo(req.file.path, uploadsDir);
+        return res.json({
+            success: true,
+            file: {
+                url: result.mp4Url,
+                mp4Url: result.mp4Url,
+                posterUrl: result.posterUrl,
+                name: req.file.originalname,
+                optimized: result.optimized,
+            },
+        });
+    } catch (err) {
+        console.error('Promo video upload error:', err);
+        res.status(500).json({ error: 'Error al optimizar y guardar el video' });
+    }
+});
+
+// ─── IMAGE & VIDEO PROXY ─────────────────────────────
 const fetch = require('node-fetch');
 router.get('/api/img/:fileId', async (req, res) => {
     try {
         const API_URL = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
         const API_KEY = process.env.SPIDER_API_KEY;
+        const upstreamHeaders = { 'X-API-KEY': API_KEY };
+        if (req.headers.range) upstreamHeaders.Range = req.headers.range;
+
         const imgRes = await fetch(`${API_URL}/storage/files/${req.params.fileId}`, {
-            headers: { 'X-API-KEY': API_KEY }
+            headers: upstreamHeaders
         });
-        if (!imgRes.ok) return res.status(imgRes.status).send('Image not found');
+        if (!imgRes.ok && imgRes.status !== 206) return res.status(imgRes.status).send('File not found');
         let contentType = imgRes.headers.get('content-type') || 'image/jpeg';
         const contentDisposition = imgRes.headers.get('content-disposition') || '';
         if (contentDisposition.toLowerCase().includes('.mp4')) contentType = 'video/mp4';
         else if (contentDisposition.toLowerCase().includes('.webm')) contentType = 'video/webm';
-        
+
+        res.status(imgRes.status);
         res.set('Content-Type', contentType);
         res.set('Cache-Control', 'public, max-age=86400');
+        for (const h of ['content-length', 'content-range', 'accept-ranges']) {
+            const val = imgRes.headers.get(h);
+            if (val) res.set(h, val);
+        }
         imgRes.body.pipe(res);
     } catch (err) {
-        res.status(500).send('Error loading image');
+        res.status(500).send('Error loading file');
     }
 });
 
@@ -254,6 +296,17 @@ router.post('/api/init-tables', requireAdmin, async (req, res) => {
             ubicacion TEXT,
             whatsapp_msg TEXT,
             destacado TINYINT(1) DEFAULT 1,
+            activo TINYINT(1) DEFAULT 1,
+            order_index INT DEFAULT 0
+        )`).catch(() => {});
+
+        await query(`CREATE TABLE IF NOT EXISTS promo_videos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            titulo VARCHAR(255) NOT NULL,
+            descripcion TEXT,
+            video_mp4_url TEXT,
+            video_webm_url TEXT,
+            poster_url TEXT,
             activo TINYINT(1) DEFAULT 1,
             order_index INT DEFAULT 0
         )`).catch(() => {});
@@ -1011,6 +1064,52 @@ router.post('/api/chat-sessions/:id/close', requireAdmin, async (req, res) => {
 router.post('/api/chat-sessions/:id/delete', requireAdmin, async (req, res) => {
     try {
         await query(`DELETE FROM chat_sessions WHERE id=?`, [req.params.id]);
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ─── PROMO VIDEOS CRUD ───────────────────────────────
+router.get('/api/promo-videos', requireAdmin, async (req, res) => {
+    try {
+        const result = await query('SELECT * FROM promo_videos ORDER BY order_index ASC, id ASC');
+        res.json(result?.result || result?.results || (Array.isArray(result) ? result : []));
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.post('/api/promo-videos', requireAdmin, async (req, res) => {
+    try {
+        const { titulo, descripcion, video_mp4_url, video_webm_url, poster_url, activo, order_index } = req.body;
+        await query(
+            `INSERT INTO promo_videos (titulo, descripcion, video_mp4_url, video_webm_url, poster_url, activo, order_index)
+             VALUES (?, ?, ?, ?, ?, ${activo === false || activo === 0 ? 0 : 1}, ${parseInt(order_index || 0, 10)})`,
+            [titulo || 'Video promocional', descripcion || '', video_mp4_url || '', video_webm_url || '', poster_url || '']
+        );
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.put('/api/promo-videos/:id', requireAdmin, async (req, res) => {
+    try {
+        const { titulo, descripcion, video_mp4_url, video_webm_url, poster_url, activo, order_index } = req.body;
+        await query(
+            `UPDATE promo_videos SET titulo=?, descripcion=?, video_mp4_url=?, video_webm_url=?, poster_url=?, activo=${activo === false || activo === 0 ? 0 : 1}, order_index=${parseInt(order_index || 0, 10)} WHERE id=${parseInt(req.params.id, 10)}`,
+            [titulo || 'Video promocional', descripcion || '', video_mp4_url || '', video_webm_url || '', poster_url || '']
+        );
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.delete('/api/promo-videos/:id', requireAdmin, async (req, res) => {
+    try {
+        await query(`DELETE FROM promo_videos WHERE id=${parseInt(req.params.id, 10)}`);
         res.json({ success: true });
     } catch (err) {
         res.status(500).json({ error: err.message });

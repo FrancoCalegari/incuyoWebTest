@@ -183,7 +183,7 @@ function parseJsonSafe(str, fallback) {
 const DEFAULT_PROMO_VIDEOS = [
     {
         id: 1,
-        titulo: 'Video promocional — Estudiá Programación en INCUYO',
+        titulo: 'Ep. 1 · Leo y el desafío de programar',
         descripcion: '',
         video_mp4_url: '/promo-incuyo.mp4',
         video_webm_url: '/promo-incuyo.webm',

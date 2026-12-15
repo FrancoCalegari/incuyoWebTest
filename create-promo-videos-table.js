@@ -7,8 +7,8 @@ const { query } = require('./lib/spider');
 
 const PROMO_VIDEOS_SEED = [
     {
-        titulo: 'Video promocional — Estudiá Programación en INCUYO',
-        descripcion: 'Conocé INCUYO por dentro y descubrí cómo aprendés programación con IA.',
+        titulo: 'Ep. 1 · Leo y el desafío de programar',
+        descripcion: 'Mini Serie de INCUYO — Conocé a Leo, Nahuel, Mr. Rojas y Sofía.',
         video_mp4_url: '/promo-incuyo.mp4',
         video_webm_url: '/promo-incuyo.webm',
         poster_url: '/promo-incuyo-poster.webp',

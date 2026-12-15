@@ -59,7 +59,10 @@
     border-radius: var(--radius-full);
     font-size: var(--text-sm);
     font-weight: 600;
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
+    transform: translateZ(0);
+    isolation: isolate;
 }
 
 .mi-chip i {
@@ -427,6 +430,20 @@
 
     .mi-hero h1 {
         font-size: var(--text-4xl);
+    }
+
+    .mi-chip {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(16, 24, 44, 0.72);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .mi-chip {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(16, 24, 44, 0.82);
     }
 }
 

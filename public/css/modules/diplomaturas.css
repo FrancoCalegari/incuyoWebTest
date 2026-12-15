@@ -126,20 +126,35 @@
 	position: fixed;
 	inset: 0;
 	background: rgba(10, 20, 40, 0.75);
-	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	transform: translateZ(0);
+	isolation: isolate;
 	z-index: 2000;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	padding: var(--space-6);
 	opacity: 0;
+	visibility: hidden;
 	pointer-events: none;
-	transition: opacity var(--transition-base);
+	transition: opacity var(--transition-base), visibility var(--transition-base);
 }
 
 .diplom-modal-overlay.active {
 	opacity: 1;
+	visibility: visible;
 	pointer-events: all;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+
+@media (max-width: 768px), (prefers-reduced-transparency: reduce) {
+	.diplom-modal-overlay.active {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: rgba(10, 20, 40, 0.88);
+	}
 }
 
 .diplom-modal {
@@ -150,13 +165,15 @@
 	max-height: 90vh;
 	overflow-y: auto;
 	position: relative;
+	contain: layout style;
 	box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
-	transform: scale(0.92) translateY(20px);
+	transform: translate3d(0, 20px, 0) scale(0.92);
 	transition: transform var(--transition-base);
 }
 
 .diplom-modal-overlay.active .diplom-modal {
-	transform: scale(1) translateY(0);
+	will-change: transform;
+	transform: translate3d(0, 0, 0) scale(1);
 }
 
 .diplom-modal-close {

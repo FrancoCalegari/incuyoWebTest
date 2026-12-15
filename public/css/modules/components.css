@@ -127,9 +127,20 @@
 /* Glass Card Variant */
 .card-glass {
 	background: rgba(255, 255, 255, 0.1);
-	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	transform: translateZ(0);
+	isolation: isolate;
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	color: var(--white);
+}
+
+@media (max-width: 768px), (prefers-reduced-transparency: reduce) {
+	.card-glass {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: rgba(16, 24, 44, 0.82);
+	}
 }
 
 .card-glass .card-title {

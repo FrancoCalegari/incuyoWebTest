@@ -17,10 +17,10 @@
     <nav class="navbar" id="navbar">
         <div class="container">
             <a href="/" class="navbar-brand">
-                <img src="/assets/img/logo.png" alt="Instituto Nuevo Cuyo" class="navbar-logo" />
+                <img src="/assets/img/logo.webp" alt="Instituto Nuevo Cuyo" class="navbar-logo" width="320" height="180" />
             </a>
 
-            <button class="navbar-toggle" id="navbarToggle" aria-label="Toggle navigation">
+            <button class="navbar-toggle" id="navbarToggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -42,10 +42,8 @@
 
     <!-- HERO SECTION -->
     <section class="hero" id="inicio">
-        <!-- Background Video -->
-        <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="/012025-poster.webp" aria-hidden="true">
-            <source src="/012025.webm" type="video/webm">
-            <source src="/012025.mp4" type="video/mp4">
+        <!-- Background Video (lazy loaded by home.js on desktop only) -->
+        <video class="hero-bg-video" muted loop playsinline preload="none" width="1280" height="720" poster="/012025-poster.webp" data-src-webm="/012025.webm" data-src-mp4="/012025.mp4" aria-hidden="true">
             Tu navegador no soporta el elemento de video.
         </video>
 
@@ -472,127 +470,95 @@
         </div>
     </section>
 -->
-    <!-- MODALES DE DETALLE (index) -->
-    <% diplomaturas.forEach(function(d, idx) { %>
-        <div class="diplom-modal-overlay" id="idx-modal-<%= idx %>" onclick="closeIndexDiplomModal(<%= idx %>)">
-            <div class="diplom-modal" onclick="event.stopPropagation()">
-                <button class="diplom-modal-close" onclick="closeIndexDiplomModal(<%= idx %>)">
-                    <i class="fas fa-times"></i>
-                </button>
-                <% if (d.imagen_url) { %>
-                    <div class="diplom-modal-img">
-                        <img src="<%= d.imagen_url %>" alt="<%= d.nombre %>" />
-                    </div>
-                    <% } %>
-                        <div class="diplom-modal-body">
-                            <% if (d.fecha_inicio) { %>
-                                <span class="diplom-badge-inicio">
-                                    <i class="fas fa-calendar-alt"></i> Inicio: <%= d.fecha_inicio %>
-                                </span>
-                                <% } %>
-                                    <h2 class="diplom-modal-title">
-                                        <%= d.nombre %>
-                                    </h2>
-                                    <div class="diplom-modal-desc">
-                                        <%- (d.descripcion_completa || d.descripcion_breve || '' ).replace(/\n/g, '<br>'
-                                            ) %>
-                                    </div>
-                                    <a href="https://wa.me/5492616271658?text=<%= encodeURIComponent(d.whatsapp_msg || 'Hola! Me interesa la diplomatura: ' + d.nombre) %>"
-                                        class="btn btn-whatsapp btn-lg" target="_blank">
-                                        <i class="fab fa-whatsapp"></i> Consultar por WhatsApp
-                                    </a>
-                        </div>
-            </div>
-        </div>
-        <% }); %>
+    <!-- MODALES DE DETALLE (index): eliminados por limpieza de DOM muerto -->
 
             <% if (becaVisible) { %>
             <!-- BECA PUBLIC MODAL -->
-            <div class="diplom-modal-overlay" id="publicBecaModal" style="z-index: 10000;" onclick="closeBecaModal()">
-                <div class="diplom-modal" onclick="event.stopPropagation()" style="max-width: 650px; background: #fff; padding: 2rem; border-radius: 12px;">
-                    <button class="diplom-modal-close" onclick="closeBecaModal()">
-                        <i class="fas fa-times"></i>
+            <div class="diplom-modal-overlay beca-modal-overlay" id="publicBecaModal" role="dialog" aria-modal="true" aria-labelledby="becaModalTitle" onclick="closeBecaModal()">
+                <div class="diplom-modal beca-modal-card" onclick="event.stopPropagation()">
+                    <button type="button" class="diplom-modal-close" aria-label="Cerrar solicitud de beca" onclick="closeBecaModal()">
+                        <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                     
-                    <h2 style="color: #10182c; margin-bottom: 1.5rem; text-align: center; font-size: 1.8rem;">
-                        <i class="fas fa-graduation-cap" style="color: var(--primary-gold);"></i> Solicitud de Beca 2027
+                    <h2 id="becaModalTitle" class="beca-modal-title">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i> Solicitud de Beca 2027
                     </h2>
-                    <p style="text-align: center; color: #64748b; font-size: 1.05rem; margin-top: -1rem; margin-bottom: 1.5rem; font-weight: 500;">
-                        <i class="fas fa-calendar-alt" style="margin-right: 5px;"></i> Fecha de habilitación: <strong style="color: #10182c;">Desde 20 de julio</strong>
+                    <p class="beca-modal-subtitle">
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i> Fecha de habilitación: <strong>Desde 20 de julio</strong>
                     </p>
                     
                     <form id="becaForm" onsubmit="submitBeca(event)">
                         <!-- Sección 1: Información Personal -->
-                        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #e2e8f0;">
-                            <h3 style="color: #334155; font-size: 1.1rem; margin-bottom: 1rem;"><i class="fas fa-user"></i> 1. Información Personal</h3>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="beca-section-box">
+                            <h3 class="beca-section-heading"><i class="fas fa-user" aria-hidden="true"></i> 1. Información Personal</h3>
+                            <div class="beca-grid-2">
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">Nombre *</label>
-                                    <input type="text" id="becaInputFirstName" required style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Tu nombre">
+                                    <label for="becaInputFirstName" class="beca-field-label">Nombre *</label>
+                                    <input type="text" id="becaInputFirstName" class="beca-input" required autocomplete="given-name" placeholder="Tu nombre">
                                 </div>
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">Apellido *</label>
-                                    <input type="text" id="becaInputLastName" required style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Tu apellido">
+                                    <label for="becaInputLastName" class="beca-field-label">Apellido *</label>
+                                    <input type="text" id="becaInputLastName" class="beca-input" required autocomplete="family-name" placeholder="Tu apellido">
                                 </div>
                             </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="beca-grid-2">
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">Edad *</label>
-                                    <input type="number" id="becaInputAge" required min="17" max="99" style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Tu edad" oninput="checkArticulo7()">
+                                    <label for="becaInputAge" class="beca-field-label">Edad *</label>
+                                    <input type="number" id="becaInputAge" class="beca-input" required min="17" max="99" inputmode="numeric" placeholder="Tu edad" oninput="checkArticulo7()">
                                 </div>
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">¿Terminó la secundaria? *</label>
-                                    <select id="becaInputHS" required style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; background: white;" onchange="checkArticulo7()">
+                                    <label for="becaInputHS" class="beca-field-label">¿Terminó la secundaria? *</label>
+                                    <select id="becaInputHS" class="beca-input" required onchange="checkArticulo7()">
                                         <option value="" disabled selected>Seleccione</option>
                                         <option value="1">Sí</option>
                                         <option value="0">No</option>
                                     </select>
                                 </div>
                             </div>
-                            <div id="articulo7Alert" style="display: none; margin-top: 1rem; padding: 0.75rem; background-color: #fef9c3; border-left: 4px solid #eab308; color: #854d0e; font-size: 0.9rem; border-radius: 4px;">
-                                <i class="fas fa-info-circle"></i> <strong>Aviso:</strong> Como indicaste que no has terminado la secundaria, tu edad mínima para inscribirte debe ser de 25 años en adelante (Ingreso amparado por el Artículo 7mo de la Ley de Educación Superior).
+                            <div id="articulo7Alert" class="beca-alert" role="status">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i> <strong>Aviso:</strong> Como indicaste que no has terminado la secundaria, tu edad mínima para inscribirte debe ser de 25 años en adelante (Ingreso amparado por el Artículo 7mo de la Ley de Educación Superior).
                             </div>
                         </div>
 
                         <!-- Sección 2: Preferencia y Motivo -->
-                        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #e2e8f0;">
-                            <h3 style="color: #334155; font-size: 1.1rem; margin-bottom: 1rem;"><i class="fas fa-pen"></i> 2. Preferencia de Horario y Motivo</h3>
+                        <div class="beca-section-box">
+                            <h3 class="beca-section-heading"><i class="fas fa-pen" aria-hidden="true"></i> 2. Preferencia de Horario y Motivo</h3>
                             
-                            <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #64748b;">Turnos de preferencia (Mínimo 1, Máximo 2) *</label>
-                            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
-                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #334155; cursor: pointer;">
+                            <span class="beca-field-label">Turnos de preferencia (Mínimo 1, Máximo 2) *</span>
+                            <div class="beca-shifts-row">
+                                <label class="beca-shift-option">
                                     <input type="checkbox" class="becaShiftCb" value="Mañana" onchange="checkShifts()"> Mañana
                                 </label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #334155; cursor: pointer;">
+                                <label class="beca-shift-option">
                                     <input type="checkbox" class="becaShiftCb" value="Tarde" onchange="checkShifts()"> Tarde
                                 </label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #334155; cursor: pointer;">
+                                <label class="beca-shift-option">
                                     <input type="checkbox" class="becaShiftCb" value="Vespertino" onchange="checkShifts()"> Vespertino
                                 </label>
                             </div>
 
-                            <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">¿Por qué solicitás la beca? *</label>
-                            <textarea id="becaInputReason" required rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical;" placeholder="Contanos brevemente tu situación..."></textarea>
+                            <label for="becaInputReason" class="beca-field-label">¿Por qué solicitás la beca? *</label>
+                            <textarea id="becaInputReason" class="beca-input beca-textarea" required rows="3" placeholder="Contanos brevemente tu situación..."></textarea>
                         </div>
 
                         <!-- Sección 3: Contacto -->
-                        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #e2e8f0;">
-                            <h3 style="color: #334155; font-size: 1.1rem; margin-bottom: 1rem;"><i class="fas fa-address-book"></i> 3. Información de Contacto</h3>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="beca-section-box">
+                            <h3 class="beca-section-heading"><i class="fas fa-address-book" aria-hidden="true"></i> 3. Información de Contacto</h3>
+                            <div class="beca-grid-2">
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">Correo Electrónico *</label>
-                                    <input type="email" id="becaInputEmail" required style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="ejemplo@correo.com">
+                                    <label for="becaInputEmail" class="beca-field-label">Correo Electrónico *</label>
+                                    <input type="email" id="becaInputEmail" class="beca-input" required autocomplete="email" inputmode="email" placeholder="ejemplo@correo.com">
                                 </div>
                                 <div>
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b;">Celular / WhatsApp *</label>
-                                    <input type="tel" id="becaInputPhone" required style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="+54 9 ...">
+                                    <label for="becaInputPhone" class="beca-field-label">Celular / WhatsApp *</label>
+                                    <input type="tel" id="becaInputPhone" class="beca-input" required autocomplete="tel" inputmode="tel" placeholder="+54 9 ...">
                                 </div>
                             </div>
                         </div>
 
-                        <div style="text-align: center;">
-                            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Un asesor te responderá dentro de las 72 horas hábiles.</p>
-                            <button type="submit" id="becaSubmitBtn" class="btn btn-gold btn-lg" style="width: 100%;">
+                        <div class="beca-modal-actions">
+                            <p class="beca-modal-hint">Un asesor te responderá dentro de las 72 horas hábiles.</p>
+                            <button type="submit" id="becaSubmitBtn" class="btn btn-gold btn-lg beca-submit-btn">
                                 Enviar Solicitud de Beca
                             </button>
                         </div>
@@ -620,7 +586,7 @@
                                 <% pasantias.forEach(function(empresa) { %>
                                     <div class="pasantia-logo-item">
                                         <% if (empresa.logo_url) { %>
-                                            <img src="<%= empresa.logo_url %>" alt="<%= empresa.nombre %>"
+                                            <img src="<%= empresa.logo_url %>" alt="<%= empresa.nombre %>" decoding="async" width="150" height="84"
                                                 title="<%= empresa.nombre %>" loading="lazy" />
                                             <% } else { %>
                                                 <span class="pasantia-logo-text">
@@ -633,7 +599,7 @@
                                             <% pasantias.forEach(function(empresa) { %>
                                                 <div class="pasantia-logo-item">
                                                     <% if (empresa.logo_url) { %>
-                                                        <img src="<%= empresa.logo_url %>" alt="<%= empresa.nombre %>"
+                                                        <img src="<%= empresa.logo_url %>" alt="<%= empresa.nombre %>" decoding="async" width="150" height="84"
                                                             title="<%= empresa.nombre %>" loading="lazy" />
                                                         <% } else { %>
                                                             <span class="pasantia-logo-text">
@@ -764,7 +730,7 @@
                                     fileId=finalUrl.split('/api/v1/storage/files/')[1].split('?')[0];
                                     finalUrl=`/api/storage/files/${fileId}`; } %>
                                     <div class="gallery-item reveal">
-                                        <img src="<%= finalUrl %>" alt="<%= item.title %>" loading="lazy" />
+                                        <img src="<%= finalUrl %>" alt="<%= item.title %>" loading="lazy" decoding="async" width="600" height="450" />
                                         <div class="gallery-item-overlay">
                                             <p class="gallery-item-title">
                                                 <%= item.title %>
@@ -896,6 +862,11 @@
                                     allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                                 </iframe>
                             </div>
+                            <div class="map-actions">
+                                <a href="https://maps.google.com/?q=La+Rioja+614,+Mendoza,+Argentina" target="_blank" rel="noopener noreferrer" class="map-external-link">
+                                    Abrir en Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                            </div>
                         </div>
                     </section>
 
@@ -948,62 +919,12 @@
 
                     <!-- WHATSAPP FLOATING BUTTON -->
 
-                    <!-- REVIEW MODAL -->
-                    <div class="diplom-modal-overlay" id="reviewModal" style="z-index: 10000;" onclick="closeReviewModal()">
-                        <div class="diplom-modal" onclick="event.stopPropagation()" style="max-width: 620px; background: #fff; padding: 2rem; border-radius: 14px; max-height: 90vh; overflow-y: auto;">
-                            <button class="diplom-modal-close" onclick="closeReviewModal()">
-                                <i class="fas fa-times"></i>
-                            </button>
-
-                            <h2 style="color: #10182c; margin-bottom: 0.5rem; text-align: center; font-size: 1.8rem;">
-                                <i class="fas fa-comment-alt" style="color: var(--primary-gold);"></i> Compartir mi experiencia
-                            </h2>
-                            <p style="color: #64748b; text-align: center; font-size: 0.95rem; margin-bottom: 1.5rem;">Tu comentario será revisado antes de publicarse.</p>
-
-                            <form id="reviewForm" onsubmit="submitReview(event)">
-                                <!-- Foto -->
-                                <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 1.5rem;">
-                                    <div id="reviewPhotoPreview" style="width: 100px; height: 100px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #94a3b8; overflow: hidden; margin-bottom: 0.75rem; border: 3px solid var(--primary-gold);">
-                                        <i class="fas fa-user"></i>
-                                    </div>
-                                    <label for="reviewPhotoInput" class="btn btn-outline-primary" style="cursor: pointer; font-size: 0.9rem; padding: 0.5rem 1.2rem; border: 2px solid #10182c; border-radius: 6px; background: transparent; color: #10182c;">
-                                        <i class="fas fa-camera"></i> Subir foto (opcional)
-                                    </label>
-                                    <input type="file" id="reviewPhotoInput" accept="image/*" style="display: none;" onchange="previewReviewPhoto(event)">
-                                    <p id="reviewPhotoStatus" style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem;"></p>
-                                </div>
-
-                                <!-- Nombre -->
-                                <div style="margin-bottom: 1.2rem;">
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b; font-weight: 600;">Nombre completo *</label>
-                                    <input type="text" id="reviewInputName" required maxlength="100" placeholder="Tu nombre" style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
-                                </div>
-
-                                <!-- Descripción -->
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #64748b; font-weight: 600;">Tu opinión / experiencia *</label>
-                                    <textarea id="reviewInputDesc" required rows="6" placeholder="Contános tu experiencia en INCUYO..." oninput="updateWordCount()" style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; resize: vertical; box-sizing: border-box; font-family: inherit;"></textarea>
-                                    <div style="display: flex; justify-content: flex-end; margin-top: 0.3rem;">
-                                        <span id="reviewWordCount" style="font-size: 0.82rem; color: #94a3b8;">0 / 230 palabras</span>
-                                    </div>
-                                </div>
-
-                                <p style="font-size: 0.83rem; color: #94a3b8; margin-bottom: 1rem; text-align: center;">
-                                    <i class="fas fa-shield-alt"></i> Tu comentario pasará por una revisión antes de publicarse.
-                                </p>
-
-                                <button type="submit" id="reviewSubmitBtn" class="btn btn-gold btn-lg" style="width: 100%; font-size: 1.05rem;">
-                                    <i class="fas fa-paper-plane"></i> Enviar comentario
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    <!-- / REVIEW MODAL -->
+                    <!-- REVIEW MODAL: eliminado por limpieza de DOM muerto -->
                     <div class="whatsapp-float">
                         <!-- AI CHATBOT BUTTON -->
                         <button class="ai-chat-btn" id="aiChatBtn" type="button" aria-label="Hablar con el Asistente IA"
                             title="Asistente INCUYO IA">
-                            <img src="/assets/img/robbie.png" alt="Robbie" width="56" height="56">
+                            <img src="/assets/img/robbie.webp" alt="Robbie" width="56" height="56" decoding="async">
                         </button>
 
                         <a href="https://wa.me/5492616271658?text=Hola!%20Me%20gustaría%20recibir%20más%20información%20sobre%20la%20Tecnicatura%20en%20Desarrollo%20de%20Software"
@@ -1017,7 +938,7 @@
                         <div class="ai-chat-header">
                             <div class="ai-chat-header-info">
                                 <div class="ai-chat-avatar">
-                                    <img src="/assets/img/robbie.png" alt="Robbie"
+                                    <img src="/assets/img/robbie.webp" alt="Robbie" width="38" height="38" decoding="async"
                                         style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; padding: 5px; background: white;">
                                 </div>
                                 <div>
@@ -1084,505 +1005,14 @@
                         </div>
                     </div>
 
+                    <!-- Toast Notification -->
+                    <div id="customToast" style="visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 4px; padding: 16px; position: fixed; z-index: 10001; left: 50%; bottom: 30px; transform: translateX(-50%); box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-size: 1rem; opacity: 0; transition: opacity 0.5s, bottom 0.5s;">
+                        <span id="customToastMessage">Mensaje</span>
+                    </div>
+
                     <!-- JavaScript -->
-                    <script src="/js/script.js"></script>
-                    <script>
-                        // ─── Index Diplomatura Modals ────────────────
-                        function openIndexDiplomModal(idx) {
-                            document.getElementById('idx-modal-' + idx).classList.add('active');
-                            document.body.style.overflow = 'hidden';
-                        }
-                        function closeIndexDiplomModal(idx) {
-                            document.getElementById('idx-modal-' + idx).classList.remove('active');
-                            document.body.style.overflow = '';
-                        }
-
-                        // ─── BECA MODAL LOGIC ───────────────────────────────
-                        function openBecaModal() {
-                            document.getElementById('publicBecaModal').classList.add('active');
-                            document.body.style.overflow = 'hidden';
-                        }
-                        
-                        function closeBecaModal() {
-                            document.getElementById('publicBecaModal').classList.remove('active');
-                            document.body.style.overflow = '';
-                            document.getElementById('becaForm').reset();
-                            document.getElementById('articulo7Alert').style.display = 'none';
-                        }
-
-                        function checkArticulo7() {
-                            const ageInput = document.getElementById('becaInputAge');
-                            const hs = document.getElementById('becaInputHS').value;
-                            const alertBox = document.getElementById('articulo7Alert');
-                            
-                            if (hs === '0') {
-                                ageInput.min = "25";
-                                alertBox.style.display = 'block';
-                            } else {
-                                ageInput.min = "17";
-                                alertBox.style.display = 'none';
-                            }
-                        }
-
-                        function checkShifts() {
-                            const cbs = document.querySelectorAll('.becaShiftCb');
-                            let checkedCount = 0;
-                            cbs.forEach(cb => {
-                                if (cb.checked) checkedCount++;
-                            });
-                            cbs.forEach(cb => {
-                                if (!cb.checked) {
-                                    cb.disabled = checkedCount >= 2;
-                                }
-                            });
-                        }
-
-                        async function submitBeca(e) {
-                            e.preventDefault();
-                            
-                            const checkedShifts = Array.from(document.querySelectorAll('.becaShiftCb'))
-                                .filter(cb => cb.checked)
-                                .map(cb => cb.value);
-
-                            if (checkedShifts.length === 0) {
-                                showToast("Por favor seleccione al menos un turno de preferencia.", true);
-                                return;
-                            }
-
-                            const btn = document.getElementById('becaSubmitBtn');
-                            btn.disabled = true;
-                            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
-
-                            const payload = {
-                                first_name: document.getElementById('becaInputFirstName').value.trim(),
-                                last_name: document.getElementById('becaInputLastName').value.trim(),
-                                reason: document.getElementById('becaInputReason').value.trim(),
-                                email: document.getElementById('becaInputEmail').value.trim(),
-                                phone: document.getElementById('becaInputPhone').value.trim(),
-                                age: parseInt(document.getElementById('becaInputAge').value, 10),
-                                high_school_finished: document.getElementById('becaInputHS').value === '1',
-                                preferred_shifts: checkedShifts.join(', ')
-                            };
-
-                            try {
-                                const res = await fetch('/api/scholarships', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(payload)
-                                });
-                                const data = await res.json();
-                                if (data.ok) {
-                                    showToast('¡Solicitud enviada con éxito! Te responderemos pronto.');
-                                    closeBecaModal();
-                                } else {
-                                    showToast('Error al enviar solicitud: ' + (data.error || 'Desconocido'), true);
-                                }
-                            } catch (err) {
-                                showToast('Error de conexión. Intente nuevamente.', true);
-                            } finally {
-                                btn.disabled = false;
-                                btn.innerHTML = 'Enviar Solicitud de Beca';
-                            }
-                        }
-
-                        document.addEventListener('keydown', function (e) {
-                            if (e.key === 'Escape') {
-                                document.querySelectorAll('.diplom-modal-overlay.active').forEach(function (m) {
-                                    m.classList.remove('active');
-                                    document.body.style.overflow = '';
-                                });
-                            }
-                        });
-
-                        // ─── REVIEW MODAL LOGIC ──────────────────────────────────
-                        var _reviewPhotoUrl = null;
-
-                        function openReviewModal() {
-                            document.getElementById('reviewModal').classList.add('active');
-                            document.body.style.overflow = 'hidden';
-                        }
-
-                        function closeReviewModal() {
-                            document.getElementById('reviewModal').classList.remove('active');
-                            document.body.style.overflow = '';
-                            document.getElementById('reviewForm').reset();
-                            document.getElementById('reviewWordCount').textContent = '0 / 230 palabras';
-                            document.getElementById('reviewWordCount').style.color = '#94a3b8';
-                            var prev = document.getElementById('reviewPhotoPreview');
-                            prev.innerHTML = '<i class="fas fa-user"></i>';
-                            prev.style.background = '#e2e8f0';
-                            document.getElementById('reviewPhotoStatus').textContent = '';
-                            _reviewPhotoUrl = null;
-                        }
-
-                        function previewReviewPhoto(event) {
-                            const file = event.target.files[0];
-                            if (!file) return;
-                            if (file.size > 5 * 1024 * 1024) {
-                                showToast('La foto no puede superar los 5MB.', true);
-                                return;
-                            }
-                            const reader = new FileReader();
-                            reader.onload = function(e) {
-                                const prev = document.getElementById('reviewPhotoPreview');
-                                prev.innerHTML = '<img src="' + e.target.result + '" alt="Preview" style="width:100%;height:100%;object-fit:cover;">';
-                            };
-                            reader.readAsDataURL(file);
-                            document.getElementById('reviewPhotoStatus').textContent = 'Foto seleccionada: ' + file.name;
-                        }
-
-                        function updateWordCount() {
-                            const desc = document.getElementById('reviewInputDesc');
-                            const counter = document.getElementById('reviewWordCount');
-                            const words = desc.value.trim().split(/\s+/).filter(Boolean).length;
-                            counter.textContent = words + ' / 230 palabras';
-                            if (words > 230) {
-                                counter.style.color = '#ef4444';
-                                desc.style.borderColor = '#ef4444';
-                            } else if (words > 200) {
-                                counter.style.color = '#f59e0b';
-                                desc.style.borderColor = '#f59e0b';
-                            } else {
-                                counter.style.color = '#94a3b8';
-                                desc.style.borderColor = '#cbd5e1';
-                            }
-                        }
-
-                        async function submitReview(e) {
-                            e.preventDefault();
-
-                            const desc = document.getElementById('reviewInputDesc').value.trim();
-                            const wordCount = desc.split(/\s+/).filter(Boolean).length;
-                            if (wordCount > 230) {
-                                showToast('Tu descripción supera las 230 palabras. Por favor, reducila.', true);
-                                return;
-                            }
-
-                            const btn = document.getElementById('reviewSubmitBtn');
-                            btn.disabled = true;
-                            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
-
-                            try {
-                                // 1. Subir foto si fue seleccionada
-                                let photoUrl = null;
-                                const photoFile = document.getElementById('reviewPhotoInput').files[0];
-                                if (photoFile) {
-                                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo foto...';
-                                    const formData = new FormData();
-                                    formData.append('photo', photoFile);
-                                    const uploadRes = await fetch('/api/reviews/upload-photo', {
-                                        method: 'POST',
-                                        body: formData
-                                    });
-                                    const uploadData = await uploadRes.json();
-                                    if (uploadData.ok) {
-                                        photoUrl = uploadData.url;
-                                    }
-                                    // Si falla la subida de foto, continuamos sin foto (no bloqueante)
-                                }
-
-                                // 2. Enviar el comentario
-                                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
-                                const payload = {
-                                    student_name: document.getElementById('reviewInputName').value.trim(),
-                                    description: desc,
-                                    photo_url: photoUrl
-                                };
-
-                                const res = await fetch('/api/reviews', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(payload)
-                                });
-                                const data = await res.json();
-                                if (data.ok) {
-                                    showToast('¡Gracias! Tu comentario está en revisión y será publicado pronto.');
-                                    closeReviewModal();
-                                } else {
-                                    showToast('Error: ' + (data.error || 'No se pudo enviar.'), true);
-                                }
-                            } catch (err) {
-                                showToast('Error de conexión. Intente nuevamente.', true);
-                            } finally {
-                                btn.disabled = false;
-                                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar comentario';
-                            }
-                        }
-
-                        // ─── Pasantías Carousel (CSS, igual que tech-carousel) ───
-                        // No requiere JS — animado por CSS con keyframes
-
-                        // ─── WhatsApp Visibility & Video Optimization ───
-                        document.addEventListener("DOMContentLoaded", function () {
-                            const whatsappBtn = document.querySelector('.whatsapp-float');
-                            const heroSection = document.getElementById('inicio');
-                            
-                            // WhatsApp Observer
-                            if (whatsappBtn && heroSection) {
-                                const heroObserver = new IntersectionObserver((entries) => {
-                                    entries.forEach(entry => {
-                                        if (entry.isIntersecting) {
-                                            // El hero es visible, ocultar whatsapp
-                                            whatsappBtn.classList.add('whatsapp-hidden');
-                                        } else {
-                                            // Fuera del hero, mostrar whatsapp
-                                            whatsappBtn.classList.remove('whatsapp-hidden');
-                                        }
-                                    });
-                                }, { threshold: 0.1 });
-                                heroObserver.observe(heroSection);
-                            }
-
-                            // Video Observer
-                            const videos = document.querySelectorAll('video');
-                            if (videos.length > 0) {
-                                const videoObserver = new IntersectionObserver((entries) => {
-                                    entries.forEach(entry => {
-                                        if (entry.isIntersecting) {
-                                            entry.target.play().catch(e => console.log('Autoplay prevent:', e));
-                                        } else {
-                                            entry.target.pause();
-                                        }
-                                    });
-                                }, { threshold: 0.1 });
-                                
-                                videos.forEach(video => {
-                                    videoObserver.observe(video);
-                                });
-                            }
-                        });
-                    </script>
-
-                    <!-- LIVE CHAT ESCALATION SCRIPT -->
-                    <script>
-                    (function() {
-                        'use strict';
-                        var liveSessionKey  = sessionStorage.getItem('incuyo_lc_key') || null;
-                        var liveSessionId   = sessionStorage.getItem('incuyo_lc_id') || null;
-                        var liveStatus      = sessionStorage.getItem('incuyo_lc_status') || null;
-                        var lastMsgId       = 0;
-                        var pollInterval    = null;
-
-                        var humanBtn        = document.getElementById('aiChatHumanBtn');
-                        var inputArea       = document.getElementById('aiChatInputArea');
-                        var waitingArea     = document.getElementById('aiChatWaitingArea');
-                        var humanInputArea  = document.getElementById('aiChatHumanInputArea');
-                        var humanInput      = document.getElementById('aiChatHumanInput');
-                        var humanSend       = document.getElementById('aiChatHumanSend');
-                        var messagesEl      = document.getElementById('aiChatMessages');
-
-                        if (liveSessionKey && liveStatus && liveStatus !== 'closed') {
-                            document.addEventListener('DOMContentLoaded', function() { setTimeout(restoreLiveChatState, 300); });
-                        }
-
-                        if (humanBtn) {
-                            humanBtn.addEventListener('click', async function() {
-                                if (humanBtn.disabled) return;
-                                humanBtn.disabled = true;
-                                humanBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando...';
-                                var history = [];
-                                document.querySelectorAll('#aiChatMessages .ai-chat-msg').forEach(function(el) {
-                                    var isBot = el.classList.contains('ai-chat-msg--bot');
-                                    var bubble = el.querySelector('.ai-chat-msg-bubble');
-                                    if (bubble && !el.classList.contains('ai-chat-msg--system')) {
-                                        history.push({ role: isBot ? 'assistant' : 'user', content: bubble.innerText || '' });
-                                    }
-                                });
-                                try {
-                                    var res = await fetch('/api/chat/request-human', {
-                                        method: 'POST',
-                                        headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ history: history, visitorKey: liveSessionKey }),
-                                    });
-                                    var data = await res.json();
-                                    if (!data.ok) throw new Error(data.error || 'Error');
-                                    liveSessionKey = data.sessionKey;
-                                    liveSessionId  = data.sessionId;
-                                    liveStatus     = data.status;
-                                    sessionStorage.setItem('incuyo_lc_key', liveSessionKey);
-                                    sessionStorage.setItem('incuyo_lc_id', liveSessionId);
-                                    sessionStorage.setItem('incuyo_lc_status', liveStatus);
-                                    appendSystemMsg('&#x1F64B; Solicitud enviada. Un asesor se comunicará con vos pronto.');
-                                    enterWaitingMode();
-                                    startPolling();
-                                } catch (err) {
-                                    humanBtn.disabled = false;
-                                    humanBtn.innerHTML = '<i class="fas fa-user-headset"></i> Charlar con una persona';
-                                    appendSystemMsg('&#x274C; No se pudo conectar. Escribínos por WhatsApp al +54 9 261 627-1658');
-                                }
-                            });
-                        }
-
-                        if (humanSend) humanSend.addEventListener('click', sendHumanMessage);
-                        if (humanInput) {
-                            humanInput.addEventListener('keydown', function(e) {
-                                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendHumanMessage(); }
-                            });
-                        }
-
-                        async function sendHumanMessage() {
-                            if (!humanInput || !liveSessionKey) return;
-                            var content = humanInput.value.trim();
-                            if (!content) return;
-                            humanInput.value = '';
-                            appendUserMsg(content);
-                            try {
-                                await fetch('/api/chat/session/' + liveSessionKey + '/send', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ content: content }),
-                                });
-                            } catch (err) { console.error('[LiveChat] send error:', err); }
-                        }
-
-                        function startPolling() {
-                            if (pollInterval) clearInterval(pollInterval);
-                            pollInterval = setInterval(pollMessages, 5000);
-                            pollMessages();
-                        }
-
-                        async function pollMessages() {
-                            if (!liveSessionKey) return;
-                            try {
-                                var res = await fetch('/api/chat/session/' + liveSessionKey + '/messages?since=' + lastMsgId);
-                                var data = await res.json();
-                                if (data.expired || data.status === 'closed') { handleSessionClosed(); return; }
-                                (data.messages || []).forEach(function(msg) {
-                                    if (msg.id > lastMsgId) lastMsgId = msg.id;
-                                    if (msg.role === 'admin') appendAdminMsg(msg.content, data.adminName);
-                                });
-                                // Update UI to active if status is active (even if we thought it already was, to get the right admin name)
-                                if (data.status === 'active') {
-                                    if (liveStatus !== 'active') {
-                                        liveStatus = 'active';
-                                        sessionStorage.setItem('incuyo_lc_status', 'active');
-                                    }
-                                    enterActiveMode(data.adminName);
-                                }
-                            } catch (err) { console.error('[LiveChat] poll error:', err); }
-                        }
-
-                        function enterWaitingMode() {
-                            if (inputArea)      inputArea.style.display      = 'none';
-                            if (waitingArea)    waitingArea.style.display    = 'flex';
-                            if (humanInputArea) humanInputArea.style.display = 'none';
-                        }
-                        function enterActiveMode(adminName) {
-                            if (waitingArea)    waitingArea.style.display    = 'none';
-                            if (humanInputArea) humanInputArea.style.display = 'block';
-                            if (inputArea)      inputArea.style.display      = 'none';
-                            
-                            // Check if system message already exists to avoid duplicates on polling
-                            var exists = false;
-                            document.querySelectorAll('.ai-chat-msg--system').forEach(function(el) {
-                                if (el.innerText.includes('se conectó y está listo')) exists = true;
-                            });
-                            if (!exists) {
-                                appendSystemMsg('&#x2705; ' + (adminName || 'Un asesor') + ' se conectó y está listo para ayudarte.');
-                            }
-
-                            var sub = document.querySelector('.ai-chat-subtitle');
-                            if (sub) sub.textContent = '&#x1F7E2; Asesor en línea · ' + (adminName || 'Asesor');
-                        }
-                        function handleSessionClosed() {
-                            if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
-                            liveStatus = 'closed';
-                            sessionStorage.setItem('incuyo_lc_status', 'closed');
-                            sessionStorage.removeItem('incuyo_lc_key');
-                            sessionStorage.removeItem('incuyo_lc_id');
-                            if (waitingArea)    waitingArea.style.display    = 'none';
-                            if (humanInputArea) humanInputArea.style.display = 'none';
-                            if (inputArea) {
-                                inputArea.style.display = 'block';
-                                var btn = document.getElementById('aiChatHumanBtn');
-                                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-headset"></i> Charlar con una persona'; }
-                            }
-                            appendSystemMsg('&#x1F512; La sesión fue cerrada. Para más ayuda, escribínos por WhatsApp.');
-                            var sub = document.querySelector('.ai-chat-subtitle');
-                            if (sub) sub.textContent = 'Respondido por IA · SpiderWeb';
-                        }
-                        function restoreLiveChatState() {
-                            if (liveStatus === 'waiting') {
-                                enterWaitingMode();
-                                startPolling();
-                            } else if (liveStatus === 'active') {
-                                enterActiveMode('Asesor');
-                                startPolling();
-                            }
-                        }
-                        function appendUserMsg(t) {
-                            var d = document.createElement('div');
-                            d.className = 'ai-chat-msg ai-chat-msg--user';
-                            d.innerHTML = '<div class="ai-chat-msg-bubble">' + esc(t) + '</div>';
-                            app(d);
-                        }
-                        function appendAdminMsg(t, n) {
-                            var d = document.createElement('div');
-                            d.className = 'ai-chat-msg ai-chat-msg--bot ai-chat-msg--admin';
-                            d.innerHTML = '<div class="ai-chat-msg-bubble"><strong>&#x1F468;&#x200D;&#x1F4BC; ' + esc(n||'Asesor') + ':</strong><br>' + esc(t) + '</div>';
-                            app(d);
-                        }
-                        function appendSystemMsg(t) {
-                            var d = document.createElement('div');
-                            d.className = 'ai-chat-msg ai-chat-msg--system';
-                            d.innerHTML = '<div class="ai-chat-msg-bubble ai-chat-msg-bubble--system">' + t + '</div>';
-                            app(d);
-                        }
-                        function app(el) {
-                            if (messagesEl) { messagesEl.appendChild(el); messagesEl.scrollTop = messagesEl.scrollHeight; }
-                        }
-                        function esc(s) {
-                            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
-                        }
-
-                        var chatOpenBtn = document.getElementById('aiChatBtn');
-                        if (chatOpenBtn) {
-                            chatOpenBtn.addEventListener('click', function() {
-                                if (liveSessionKey && liveStatus && liveStatus !== 'closed' && !pollInterval) {
-                                    startPolling();
-                                    if (liveStatus === 'waiting') enterWaitingMode();
-                                    else if (liveStatus === 'active') {
-                                        if (waitingArea)    waitingArea.style.display = 'none';
-                                        if (humanInputArea) humanInputArea.style.display = 'block';
-                                        if (inputArea)      inputArea.style.display = 'none';
-                                    }
-                                }
-                            });
-                        }
-                        var closeBtn = document.getElementById('aiChatClose');
-                        if (closeBtn) {
-                            closeBtn.addEventListener('click', function() {
-                                if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
-                            });
-                        }
-                    })();
-                    </script>
-
-    <!-- Toast Notification -->
-    <div id="customToast" style="visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 4px; padding: 16px; position: fixed; z-index: 10001; left: 50%; bottom: 30px; transform: translateX(-50%); box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-size: 1rem; opacity: 0; transition: opacity 0.5s, bottom 0.5s;">
-        <span id="customToastMessage">Mensaje</span>
-    </div>
-
-    <script>
-        function showToast(message, isError = false) {
-            const toast = document.getElementById("customToast");
-            const toastMessage = document.getElementById("customToastMessage");
-            toastMessage.textContent = message;
-            if (isError) {
-                toast.style.backgroundColor = "#ef4444"; // Red for error
-            } else {
-                toast.style.backgroundColor = "#22c55e"; // Green for success
-            }
-            toast.style.visibility = "visible";
-            toast.style.opacity = "1";
-            toast.style.bottom = "50px";
-            setTimeout(() => {
-                toast.style.opacity = "0";
-                toast.style.bottom = "30px";
-                setTimeout(() => { toast.style.visibility = "hidden"; }, 500);
-            }, 3000);
-        }
-    </script>
+                    <script defer src="/js/script.js"></script>
+                    <script defer src="/js/home.js"></script>
 </body>
 
 </html>

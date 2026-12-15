@@ -12,6 +12,8 @@ html {
 	font-size: 16px;
 	overflow-x: hidden;
 	overflow-x: clip;
+	scroll-padding-top: 76px;
+	scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 body {
@@ -40,6 +42,12 @@ h6 {
 	line-height: 1.2;
 	color: var(--gray-900);
 	margin-bottom: var(--space-4);
+}
+
+h1,
+h2,
+h3 {
+	text-wrap: balance;
 }
 
 h1 {
@@ -71,6 +79,7 @@ p {
 	margin-bottom: var(--space-4);
 	font-size: var(--text-base);
 	color: var(--gray-600);
+	text-wrap: pretty;
 }
 
 a {

@@ -10,13 +10,24 @@
 	transition: background-color var(--transition-base), box-shadow var(--transition-base);
 	padding: var(--space-4) 0;
 	transform: translateZ(0);
+	backface-visibility: hidden;
 }
 
 .navbar.scrolled {
-	background: rgba(15, 23, 42, 0.95);
-	backdrop-filter: blur(10px);
+	background: rgba(15, 23, 42, 0.92);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	isolation: isolate;
 	box-shadow: var(--shadow-lg);
 	padding: var(--space-3) 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.navbar.scrolled {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: rgba(15, 23, 42, 0.98);
+	}
 }
 
 .navbar .container {
@@ -49,11 +60,6 @@
 	object-fit: contain;
 	display: inline-block;
 	vertical-align: middle;
-	filter: brightness(0) invert(1);
-	transition: filter var(--transition-fast);
-}
-
-.navbar.scrolled .navbar-logo {
 	filter: brightness(0) invert(1);
 }
 
@@ -126,11 +132,20 @@
 
 /* ─── RESPONSIVE NAVBAR ─────────────────────── */
 @media (max-width: 768px) {
+	.navbar {
+		padding: var(--space-3) 0;
+	}
+
+	.navbar-logo {
+		height: 44px;
+		max-width: 130px;
+	}
+
 	.navbar.scrolled {
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		background: rgba(15, 23, 42, 0.98);
-		padding: var(--space-4) 0;
+		padding: var(--space-3) 0;
 	}
 
 	.navbar-toggle {

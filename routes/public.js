@@ -3,7 +3,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { query, uploadFile } = require('../lib/spider');
+const { query, uploadFile, fetchStorageFile } = require('../lib/spider');
 const { randomUUID: uuidv4 } = require('crypto');
 const nodemailer = require('nodemailer');
 const multer = require('multer');
@@ -617,16 +617,7 @@ router.get('/sitemap.xml', async (req, res) => {
 // Proxy for Cloud Storage Images & Videos to bypass CORS, support Range seeking, and hide API KEY
 router.get('/api/storage/files/:id', async (req, res) => {
     try {
-        const fileId = req.params.id;
-        const baseUrl = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
-        const spiderUrl = `${baseUrl}/storage/files/${fileId}`;
-        const upstreamHeaders = { 'X-API-KEY': process.env.SPIDER_API_KEY };
-        if (req.headers.range) upstreamHeaders.Range = req.headers.range;
-
-        const response = await fetch(spiderUrl, {
-            method: 'GET',
-            headers: upstreamHeaders
-        });
+        const response = await fetchStorageFile(req.params.id, req.headers.range);
 
         if (!response.ok && response.status !== 206) {
             return res.status(response.status).send('Error fetching file');
@@ -639,8 +630,7 @@ router.get('/api/storage/files/:id', async (req, res) => {
             if (val) res.setHeader(h, val);
         }
 
-        const { Readable } = require('stream');
-        Readable.fromWeb(response.body).pipe(res);
+        response.body.pipe(res);
     } catch (err) {
         console.error('Error proxying file:', err);
         res.status(500).send('Internal Server Error proxying file');

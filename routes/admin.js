@@ -4,7 +4,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const { query, uploadFile, deleteFile } = require('../lib/spider');
+const { query, uploadFile, deleteFile, fetchStorageFile, spiderFetch, getActiveApiUrl } = require('../lib/spider');
 const { requireAdmin } = require('../middleware/auth');
 const { invalidateDbContextCache, setPreferredModel, getPreferredModel } = require('../lib/chatbot');
 const { optimizePromoVideo } = require('../lib/video-optimizer');
@@ -208,17 +208,9 @@ router.post('/api/upload-promo-video', requireAdmin, upload.single('file'), asyn
 });
 
 // ─── IMAGE & VIDEO PROXY ─────────────────────────────
-const fetch = require('node-fetch');
 router.get('/api/img/:fileId', async (req, res) => {
     try {
-        const API_URL = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
-        const API_KEY = process.env.SPIDER_API_KEY;
-        const upstreamHeaders = { 'X-API-KEY': API_KEY };
-        if (req.headers.range) upstreamHeaders.Range = req.headers.range;
-
-        const imgRes = await fetch(`${API_URL}/storage/files/${req.params.fileId}`, {
-            headers: upstreamHeaders
-        });
+        const imgRes = await fetchStorageFile(req.params.fileId, req.headers.range);
         if (!imgRes.ok && imgRes.status !== 206) return res.status(imgRes.status).send('File not found');
         let contentType = imgRes.headers.get('content-type') || 'image/jpeg';
         const contentDisposition = imgRes.headers.get('content-disposition') || '';
@@ -825,19 +817,13 @@ router.post('/api/configuracion/bulk', requireAdmin, async (req, res) => {
 
 // ─── SPIDERIA STATUS ─────────────────────────────────
 router.get('/api/spideria-status', requireAdmin, async (req, res) => {
-    const SPIDER_IA_URL = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
     const API_KEY = process.env.SPIDER_API_KEY;
     try {
         const [modelsRes, usageRes] = await Promise.all([
-            fetch(`${SPIDER_IA_URL}/ia/models`, {
-                headers: { 'X-API-KEY': API_KEY },
-                signal: AbortSignal.timeout(6000),
-            }),
-            fetch(`${SPIDER_IA_URL}/ia/usage`, {
-                headers: { 'X-API-KEY': API_KEY },
-                signal: AbortSignal.timeout(6000),
-            }).catch(() => null),
+            spiderFetch('/ia/models', { headers: { 'X-API-KEY': API_KEY } }, { timeoutMs: 6000 }),
+            spiderFetch('/ia/usage', { headers: { 'X-API-KEY': API_KEY } }, { timeoutMs: 6000 }).catch(() => null),
         ]);
+        const SPIDER_IA_URL = modelsRes._spiderBaseUrl || getActiveApiUrl();
 
         if (!modelsRes.ok) {
             return res.json({ ok: false, error: `HTTP ${modelsRes.status}`, models: [], usage: null, url: SPIDER_IA_URL });
@@ -853,25 +839,22 @@ router.get('/api/spideria-status', requireAdmin, async (req, res) => {
 
         res.json({ ok: true, models, usage, url: SPIDER_IA_URL });
     } catch (err) {
-        res.json({ ok: false, error: err.message, models: [], usage: null, url: SPIDER_IA_URL });
+        res.json({ ok: false, error: err.message, models: [], usage: null, url: getActiveApiUrl() });
     }
 });
 
 // ─── SPIDERIA TEST ───────────────────────────────────
 router.post('/api/spideria-test', requireAdmin, async (req, res) => {
-    const SPIDER_IA_URL = process.env.SPIDER_API_URL ? process.env.SPIDER_API_URL.replace(/\/+$/, '') : '';
     const API_KEY = process.env.SPIDER_API_KEY;
     const { prompt = 'Hola, ¿cómo estás?' } = req.body;
 
     const t0 = Date.now();
-    const result = { ok: false, url: SPIDER_IA_URL, prompt, modelId: null, elapsed_ms: null, response: null, rawJson: null, error: null, httpStatus: null };
+    const result = { ok: false, url: getActiveApiUrl(), prompt, modelId: null, elapsed_ms: null, response: null, rawJson: null, error: null, httpStatus: null };
 
     try {
         // 1. Obtener modelos
-        const modelsRes = await fetch(`${SPIDER_IA_URL}/ia/models`, {
-            headers: { 'X-API-KEY': API_KEY },
-            signal: AbortSignal.timeout(6000),
-        });
+        const modelsRes = await spiderFetch('/ia/models', { headers: { 'X-API-KEY': API_KEY } }, { timeoutMs: 6000 });
+        result.url = modelsRes._spiderBaseUrl || result.url;
         result.httpStatus = modelsRes.status;
         if (!modelsRes.ok) {
             const body = await modelsRes.text().catch(() => '');
@@ -890,18 +873,21 @@ router.post('/api/spideria-test', requireAdmin, async (req, res) => {
         result.modelId = models[0].id;
 
         // 2. Enviar mensaje de prueba
-        const chatRes = await fetch(`${SPIDER_IA_URL}/ia/chat`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-API-KEY': API_KEY },
-            body: JSON.stringify({
-                model_id: result.modelId,
-                messages: [
-                    { role: 'system', content: 'Eres un asistente útil. Responde de forma breve.' },
-                    { role: 'user', content: prompt },
-                ],
-            }),
-            signal: AbortSignal.timeout(15000),
-        });
+        const chatRes = await spiderFetch(
+            '/ia/chat',
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-KEY': API_KEY },
+                body: JSON.stringify({
+                    model_id: result.modelId,
+                    messages: [
+                        { role: 'system', content: 'Eres un asistente útil. Responde de forma breve.' },
+                        { role: 'user', content: prompt },
+                    ],
+                }),
+            },
+            { timeoutMs: 15000 }
+        );
         result.httpStatus = chatRes.status;
 
         const rawBody = await chatRes.text();
